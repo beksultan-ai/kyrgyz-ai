@@ -2,219 +2,108 @@
 <html lang="ky">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#05050f">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#0a0a0a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="KYRGYZ AI">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <meta name="google-site-verification" content="AxCGRgg25nhYal6yspsYbiUj15F0xoBvdQcZG8NlGKg" />
-
-  <title>Кыргыз Ай — Кыргызстанда жасалган алгачкы жасалма интеллект | KYRGYZ AI</title>
-  <meta name="description" content="Кыргыз Ай (KYRGYZ AI) — Кыргызстанда жасалган алгачкы жасалма интеллект. Кыргызча, орусча, англисче сүйлөшкөн AI платформа.">
-  <meta name="keywords" content="кыргыз ай, кыргызстанда жасалган алгачкы жасалма интеллект, кыргыз ai, KYRGYZ AI">
-  <meta name="author" content="KYRGYZ AI">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://beksultan-ai.github.io/kyrgyz-ai/">
-
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="ky_KG">
-  <meta property="og:url" content="https://beksultan-ai.github.io/kyrgyz-ai/">
-  <meta property="og:title" content="Кыргыз Ай — Кыргызстанда жасалган алгачкы жасалма интеллект">
-  <meta property="og:description" content="Кыргызстанда жасалган алгачкы жасалма интеллект. KYRGYZ AI.">
-  <meta property="og:site_name" content="Кыргыз Ай | KYRGYZ AI">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <title>KYRGYZ AI</title>
+  <meta name="description" content="Кыргызстанда жасалган алгачкы жасалма интеллект. Кыргыз Ай — профессионал AI чат.">
+  <link rel="stylesheet" href="style.css?v=app1">
 </head>
-<body class="is-intro">
-  <div id="siteIntro" class="site-intro">
-    <div class="intro-bg"></div>
-    <div class="intro-core">
-      <div class="intro-rings"><span></span><span></span><span></span></div>
-      <div class="intro-mark">K</div>
+<body>
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-inner">
+      <div class="auth-logo">
+        <div class="auth-mark">K</div>
+        <h1>KYRGYZ AI</h1>
+        <p>Кыргызстанда жасалган алгачкы жасалма интеллект</p>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-tab="email">Email</button>
+        <button type="button" class="auth-tab" data-tab="phone">Телефон</button>
+      </div>
+      <div id="emailAuth" class="auth-panel">
+        <input type="email" id="authEmail" placeholder="Email" autocomplete="email">
+        <input type="password" id="authPassword" placeholder="Сырсөз" autocomplete="current-password">
+        <button type="button" class="btn-main" id="btnSignIn">Кирүү</button>
+        <button type="button" class="btn-ghost" id="btnSignUp">Катталуу</button>
+      </div>
+      <div id="phoneAuth" class="auth-panel" hidden>
+        <input type="tel" id="authPhone" placeholder="+996 700 000 000" autocomplete="tel">
+        <input type="text" id="authOtp" placeholder="SMS код" hidden>
+        <button type="button" class="btn-main" id="btnPhoneSend">Код алуу</button>
+        <button type="button" class="btn-main" id="btnPhoneVerify" hidden>Ырастоо</button>
+        <p class="auth-hint">SMS үчүн Supabase Phone Auth күйгүзүлүшү керек</p>
+      </div>
+      <div class="auth-divider"><span>же</span></div>
+      <button type="button" class="btn-oauth" id="btnGoogle"><span class="oauth-icon">G</span> Google менен кирүү</button>
+      <button type="button" class="btn-oauth" id="btnApple"><span class="oauth-icon">A</span> Apple менен кирүү</button>
+      <p id="authStatus" class="auth-status"></p>
+      <p class="auth-footer">Кирүү менен KYRGYZ AI шарттарына макул болосуз</p>
     </div>
-    <div class="intro-text">
-      <p class="intro-brand">KYRGYZ AI</p>
-      <p class="intro-tag">Кыргызстанда жасалган алгачкы AI</p>
-    </div>
-    <div class="intro-bar"><i></i></div>
-    <p class="intro-hint">Кирүү үчүн басыңыз · Tap to enter</p>
   </div>
 
-  <div class="bg-glow glow-1"></div>
-  <div class="bg-glow glow-2"></div>
-  <div class="bg-grid"></div>
-
-  <header class="header" id="top">
-    <a class="brand" href="#top">
-      <div class="brand-mark">K</div>
-      <div class="brand-text">
-        <span class="brand-name">KYRGYZ AI</span>
-        <span class="brand-tag">Кыргыз Ай</span>
+  <div id="appShell" class="app-shell" hidden>
+    <aside id="drawer" class="drawer">
+      <div class="drawer-top">
+        <button type="button" class="icon-round" id="btnCloseDrawer">X</button>
+        <button type="button" class="btn-new-chat" id="btnNewChat">+ Жаңы чат</button>
       </div>
-    </a>
-    <nav class="nav">
-      <a href="#about" id="navAbout">Компания</a>
-      <a href="#technology" id="navServices">Технология</a>
-      <a href="#assistant" id="navAssistant">AI Платформа</a>
-      <a href="#vision" class="nav-vision">Келечек</a>
-    </nav>
-    <div class="header-right">
-      <div class="languages">
-        <button class="active" onclick="setLang('ky', this)">KY</button>
-        <button onclick="setLang('ru', this)">RU</button>
-        <button onclick="setLang('en', this)">EN</button>
+      <div class="drawer-section">
+        <div class="drawer-label">Сүйлөшүүлөр</div>
+        <div id="conversationList" class="conv-list"></div>
       </div>
-      <a href="#assistant" class="btn-primary header-cta" id="headerCta">Баштоо</a>
-    </div>
-  </header>
-
-  <main>
-  <section class="hero">
-    <div class="hero-content">
-      <div class="eyebrow" id="eyebrowText"><span class="eyebrow-dot"></span> КЫРГЫЗСТАНДАН · АЛГАЧКЫ AI</div>
-      <h1><span id="heroLineOne">Кыргызстанда жасалган</span><br><span class="gradient-text" id="heroLineTwo">алгачкы жасалма интеллект</span></h1>
-      <p class="hero-intro" id="intro">Кыргыз Ай (KYRGYZ AI) — Кыргызстанда жасалган алгачкы жасалма интеллект. Кыргызча, орусча жана англисче сүйлөшкөн AI платформа.</p>
-      <div class="hero-actions">
-        <a href="#assistant" class="btn-primary" id="startButton">AI менен сүйлөшүү</a>
-        <a href="#about" class="btn-secondary" id="exploreButton">Компанияны билүү</a>
-      </div>
-      <div class="hero-metrics">
-        <div class="metric"><strong>3</strong><span>Тил</span></div>
-        <div class="metric"><strong>∞</strong><span>Мүмкүнчүлүк</span></div>
-        <div class="metric"><strong>KG</strong><span>Origin</span></div>
-      </div>
-    </div>
-    <div class="hero-visual">
-      <div class="visual-card">
-        <div class="visual-core">
-          <div class="core-ring ring-1"></div>
-          <div class="core-ring ring-2"></div>
-          <div class="core-ring ring-3"></div>
-          <div class="core-center">AI</div>
+      <div class="drawer-bottom">
+        <div class="lang-row">
+          <button type="button" class="lang-btn active" data-lang="ky">KY</button>
+          <button type="button" class="lang-btn" data-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
         </div>
-        <div class="visual-badge"><span class="badge-label">STATUS</span><span class="badge-value">ONLINE</span></div>
-        <div class="visual-flag"><div class="mini-flag"></div><div><strong id="flagCaption">КЫРГЫЗСТАН</strong><span>Алгачкы AI</span></div></div>
+        <div id="userChip" class="user-chip">—</div>
+        <button type="button" class="btn-signout" id="btnSignOut">Чыгуу</button>
       </div>
-    </div>
-  </section>
+    </aside>
+    <div id="drawerOverlay" class="drawer-overlay" hidden></div>
 
-  <section class="section" id="about">
-    <div class="section-header">
-      <span class="section-kicker" id="servicesKicker">БИЗ КИМБИЗ</span>
-      <h2 id="servicesTitle">Кыргызстанда жасалган алгачкы жасалма интеллект</h2>
-      <p class="section-desc" id="description">Кыргыз Ай — Кыргызстанда иштелип чыккан жасалма интеллект. Бизнестин жана адамдардын күнүмдүк иштерин жеңилдетебиз.</p>
-    </div>
-    <div class="cards-grid">
-      <article class="info-card"><div class="card-icon">01</div><h3 id="businessTitle">Бизнес үчүн AI</h3><p id="businessText">Иш процесстерин автоматташтыруу жана акылдуу аналитика.</p></article>
-      <article class="info-card"><div class="card-icon">02</div><h3 id="peopleTitle">Ар бир адам үчүн</h3><p id="peopleText">Күнүмдүк суроолорго жооп, идеялар жана жеке жардамчы.</p></article>
-      <article class="info-card"><div class="card-icon">03</div><h3 id="globalTitle">Дүйнөгө ачык</h3><p id="globalText">Кыргызча, орусча жана англисче баарлашуу.</p></article>
-    </div>
-  </section>
-
-  <section class="section tech-section" id="technology">
-    <div class="section-header">
-      <span class="section-kicker">ТЕХНОЛОГИЯ</span>
-      <h2>Биздин AI стек</h2>
-      <p class="section-desc">Текст, үн, сүрөт жана тарыхый эс тутум — бирдиктүү платформада.</p>
-    </div>
-    <div class="tech-grid">
-      <div class="tech-item"><div class="tech-label">Core</div><h4>Large Language Model</h4><p>Көп тилдүү интеллект. Кыргыз, орус, англис.</p></div>
-      <div class="tech-item"><div class="tech-label">Voice</div><h4>Speech AI</h4><p>Үндөн текстке жана тексттен үнгө.</p></div>
-      <div class="tech-item"><div class="tech-label">Vision</div><h4>Image Understanding</h4><p>Сүрөттөрдү талдоо.</p></div>
-      <div class="tech-item"><div class="tech-label">Memory</div><h4>Conversation History</h4><p>Сүйлөшүү тарыхы жана аккаунт.</p></div>
-    </div>
-  </section>
-
-  <section class="section assistant-section" id="assistant">
-    <div class="section-header">
-      <span class="section-kicker" id="chatKicker">AI ПЛАТФОРМА</span>
-      <h2 id="assistantTitle">Сүйлөшүүнү баштаңыз</h2>
-      <p class="section-desc" id="onlineText">Онлайн жардамчы · Текст · Үн · Сүрөт</p>
-    </div>
-    <div class="chat-shell">
-      <div class="chat-header">
-        <div class="chat-status"><span class="status-dot"></span><span>KYRGYZ AI Online</span></div>
-        <div class="chat-actions-top">
-          <button type="button" id="voiceBtn" class="icon-btn" title="Үн">🎙️</button>
-          <button type="button" id="imageBtn" class="icon-btn" title="Сүрөт">🖼️</button>
+    <main class="chat-main">
+      <header class="chat-top">
+        <button type="button" class="icon-round" id="btnOpenDrawer">=</button>
+        <div class="chat-brand"><span class="brand-dot"></span><span>KYRGYZ AI</span></div>
+        <button type="button" class="icon-round" id="btnVoiceHeader">M</button>
+      </header>
+      <div id="messages" class="messages">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-logo">K</div>
+          <h2>KYRGYZ AI</h2>
+          <p>Сурооңузду жазыңыз — профессионал жооп алыңыз</p>
         </div>
       </div>
-      <div id="messages" class="messages"></div>
-      <div id="imagePreview" class="image-preview" style="display:none;">
-        <img id="previewImage" alt="Preview">
-        <div class="preview-actions">
-          <input type="text" id="imagePrompt" placeholder="Бул сүрөттө эмне бар?">
-          <button type="button" id="removeImageBtn">Өчүрүү</button>
-        </div>
+      <div id="imagePreview" class="image-preview" hidden>
+        <img id="previewImage" alt="">
+        <button type="button" id="removeImageBtn">X</button>
       </div>
-      <div id="voiceStatus" class="voice-status"></div>
-      <form id="chatForm" class="chat-form">
+      <div id="statusLine" class="status-line"></div>
+      <form id="chatForm" class="composer">
         <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" hidden>
-        <input type="text" id="userInput" placeholder="Сурооңузду жазыңыз..." autocomplete="off">
-        <button type="submit" id="sendButton" class="btn-send">Жөнөтүү</button>
+        <button type="button" class="composer-btn" id="imageBtn">+</button>
+        <input type="text" id="userInput" placeholder="Сурооңузду жазыңыз..." autocomplete="off" enterkeyhint="send">
+        <button type="button" class="composer-btn" id="voiceBtn">M</button>
+        <button type="submit" class="composer-send" id="sendButton">^</button>
       </form>
-      <div id="status" class="chat-status-text"></div>
-      <p class="chat-disclaimer" id="disclaimer">Кыргызстанда жасалган алгачкы жасалма интеллект</p>
-    </div>
-    <div class="account-panel">
-      <h3>Аккаунт & Тарых</h3>
-      <div class="account-fields">
-        <input type="email" id="authEmail" placeholder="Email">
-        <input type="password" id="authPassword" placeholder="Сырсөз">
-      </div>
-      <div class="account-actions">
-        <button type="button" onclick="signIn()">Кирүү</button>
-        <button type="button" onclick="signUp()">Катталуу</button>
-        <button type="button" onclick="signInWithGoogle()">Google</button>
-        <button type="button" onclick="signOut()">Чыгуу</button>
-        <button type="button" onclick="startNewConversation()">Жаңы сүйлөшүү</button>
-      </div>
-      <div id="accountStatus"></div>
-      <div id="accountUser"></div>
-      <div class="history-actions"><div id="conversationList"></div></div>
-    </div>
-  </section>
-
-  <section class="section vision-section" id="vision">
-    <div class="vision-card">
-      <span class="section-kicker">КЕЛЕЧЕК & ӨСҮҮ</span>
-      <h2 id="closingTitle">Бирге келечекке кадам таштайлы.</h2>
-      <p>Кыргыз Ай — <strong>Кыргызстанда жасалган алгачкы жасалма интеллект</strong> жана глобалдык AI компаниясы.</p>
-      <a href="#assistant" class="btn-primary" id="closingButton">Азыр баштоо</a>
-    </div>
-  </section>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-top">
-      <div class="footer-brand"><div class="brand-mark small">K</div><div><strong>KYRGYZ AI</strong><span>Кыргызстанда жасалган алгачкы жасалма интеллект</span></div></div>
-      <div class="footer-links">
-        <a href="#about">Компания</a><a href="#technology">Технология</a><a href="#assistant">Платформа</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p>© 2026 KYRGYZ AI · Кыргыз Ай</p>
-      <p class="footer-note">Built in Kyrgyzstan · Designed for the World</p>
-    </div>
-  </footer>
+    </main>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="intro.js?v=3"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=app1"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js").catch(function (err) {
-          console.warn("SW register:", err);
-        });
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
       });
     }
   </script>
