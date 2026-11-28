@@ -1,43 +1,498 @@
-/* KYRGYZ AI — restored + boosted chat */
+/* KYRGYZ AI — Grok-like professional chat app */
 const API_URL = "https://kyrgyz-ai-server.bekskylyc.workers.dev/api/chat";
 const SPEAK_URL = "https://kyrgyz-ai-server.bekskylyc.workers.dev/api/speak";
 const TRANSCRIBE_URL = "https://kyrgyz-ai-server.bekskylyc.workers.dev/api/transcribe";
 const SUPABASE_URL = "https://akxeexfeqsqvgpbkryrh.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_WKsyjfWzaC6D6RgwuPUnEw_9qOhI12b";
-let supabaseClient=null,currentUser=null,currentConversationId=null,mediaRecorder=null,recordedChunks=[],isRecording=false,selectedImage=null,isLoadingHistory=false,currentLang="ky",chatHistory=[];
-const MAX_HISTORY=20;
-const LANGUAGE_NAMES={ky:"Kyrgyz (кыргызча)",ru:"Russian (русский)",en:"English"};
-function buildSystemInstruction(){
-  const lang=LANGUAGE_NAMES[currentLang]||LANGUAGE_NAMES.ky;
+
+let supabaseClient = null;
+let currentUser = null;
+let currentConversationId = null;
+let currentLang = "ky";
+let chatHistory = [];
+let selectedImage = null;
+let mediaRecorder = null;
+let recordedChunks = [];
+let isRecording = false;
+const MAX_HISTORY = 20;
+
+const LANGUAGE_NAMES = {
+  ky: "Kyrgyz (кыргызча)",
+  ru: "Russian (русский)",
+  en: "English"
+};
+
+function buildSystemInstruction() {
+  const lang = LANGUAGE_NAMES[currentLang] || LANGUAGE_NAMES.ky;
   return [
-    "You are KYRGYZ AI (Кыргыз Ай) — flagship AI of KYRGYZ AI from Kyrgyzstan.",
-    "Reply 100% ONLY in "+lang+". Never mix languages. Never switch mid-answer.",
-    "Style: clear, direct, professional like a top-tier AI. Lead with the answer.",
+    "You are KYRGYZ AI (Кыргыз Ай) — flagship professional AI from Kyrgyzstan.",
+    "Reply 100% ONLY in " + lang + ". Never mix languages.",
+    "Style: clear, direct, top-tier professional. Lead with the answer.",
     "Greet only once per conversation. Do not invent facts.",
-    "Images: analyze only; no montage/edit yet."
+    "Images: analyze carefully; no montage/edit yet."
   ].join(" ");
 }
-function polishReply(r){if(!r)return r;let t=String(r).trim();t=t.replace(/^(Салам[!!.]?\s*)+/i,"");t=t.replace(/^(Hello[!!.]?\s*)+/i,"");return t.trim()||String(r).trim();}
-function getText(k){const tr=translations[currentLang]||translations.ky;return tr[k]||translations.ky[k]||k;}
-const translations={
-  ky:{navAbout:"Компания",navServices:"Технология",navAssistant:"AI Платформа",headerCta:"Баштоо",eyebrowText:"КЫРГЫЗСТАНДАН · АЛГАЧКЫ AI",heroLineOne:"Кыргызстанда жасалган",heroLineTwo:"алгачкы жасалма интеллект",intro:"Кыргыз Ай — Кыргызстанда жасалган алгачкы жасалма интеллект.",startButton:"AI менен сүйлөшүү",exploreButton:"Компанияны билүү",flagCaption:"КЫРГЫЗСТАН",description:"Жасалма интеллект менен жардам.",servicesKicker:"БИЗ КИМБИЗ",servicesTitle:"Кыргызстанда жасалган алгачкы жасалма интеллект",businessTitle:"Бизнес үчүн AI",businessText:"Автоматташтыруу жана аналитика.",peopleTitle:"Ар бир адам үчүн",peopleText:"Жеке жардамчы.",globalTitle:"Дүйнөгө ачык",globalText:"Кыргызча, орусча, англисче.",chatKicker:"AI ПЛАТФОРМА",assistantTitle:"Сүйлөшүүнү баштаңыз",onlineText:"Онлайн · Текст · Үн · Сүрөт",initialMessage:"Саламатсызбы! Мен KYRGYZ AI. Сурооңузду жазыңыз.",placeholder:"Сурооңузду жазыңыз...",disclaimer:"Кыргызстанда жасалган алгачкы жасалма интеллект",closingTitle:"Бирге келечекке.",closingButton:"Азыр баштоо",sending:"Жөнөтүлүүдө...",error:"Ката кетти.",empty:"Суроо жазыңыз.",imagePrompt:"Бул сүрөттү талдап бер.",removeImage:"Өчүрүү"},
-  ru:{navAbout:"Компания",navServices:"Технология",navAssistant:"AI Платформа",headerCta:"Начать",eyebrowText:"ИЗ КЫРГЫЗСТАНА",heroLineOne:"Первый ИИ,",heroLineTwo:"созданный в Кыргызстане",intro:"KYRGYZ AI — ИИ из Кыргызстана.",startButton:"Общаться с AI",exploreButton:"О компании",flagCaption:"КЫРГЫЗСТАН",description:"ИИ для бизнеса и людей.",servicesKicker:"КТО МЫ",servicesTitle:"Первый ИИ из Кыргызстана",businessTitle:"AI для бизнеса",businessText:"Автоматизация.",peopleTitle:"Для каждого",peopleText:"Помощник.",globalTitle:"Открыты миру",globalText:"Кыргызский, русский, английский.",chatKicker:"AI ПЛАТФОРМА",assistantTitle:"Начните разговор",onlineText:"Онлайн · Текст · Голос · Фото",initialMessage:"Здравствуйте! Я KYRGYZ AI.",placeholder:"Ваш вопрос...",disclaimer:"KYRGYZ AI",closingTitle:"В будущее вместе.",closingButton:"Начать",sending:"Отправка...",error:"Ошибка.",empty:"Напишите вопрос.",imagePrompt:"Проанализируй фото.",removeImage:"Удалить"},
-  en:{navAbout:"Company",navServices:"Technology",navAssistant:"AI Platform",headerCta:"Start",eyebrowText:"FROM KYRGYZSTAN",heroLineOne:"The first AI",heroLineTwo:"built in Kyrgyzstan",intro:"KYRGYZ AI — AI from Kyrgyzstan.",startButton:"Talk to AI",exploreButton:"About",flagCaption:"KYRGYZSTAN",description:"AI for business and people.",servicesKicker:"WHO WE ARE",servicesTitle:"First AI built in Kyrgyzstan",businessTitle:"AI for business",businessText:"Automation.",peopleTitle:"For everyone",peopleText:"Assistant.",globalTitle:"Open to the world",globalText:"Kyrgyz, Russian, English.",chatKicker:"AI PLATFORM",assistantTitle:"Start chatting",onlineText:"Online · Text · Voice · Image",initialMessage:"Hello! I am KYRGYZ AI.",placeholder:"Your question...",disclaimer:"KYRGYZ AI",closingTitle:"Into the future.",closingButton:"Start now",sending:"Sending...",error:"Error.",empty:"Write a question.",imagePrompt:"Analyze this image.",removeImage:"Remove"}
-};
-function setVoiceStatus(m){const s=document.getElementById("voiceStatus");if(s)s.textContent=m;}
-function setAccountStatus(m){const s=document.getElementById("accountStatus");if(s)s.textContent=m;}
-function setLang(lang,button){if(!translations[lang])return;if(currentLang&&currentLang!==lang)chatHistory=[];currentLang=lang;const words=translations[lang];Object.keys(words).forEach(id=>{const el=document.getElementById(id);if(!el)return;if(id==="servicesTitle")el.innerHTML=words[id];else el.textContent=words[id];});const input=document.getElementById("userInput");if(input)input.placeholder=words.placeholder;document.documentElement.lang=lang;document.querySelectorAll(".languages button").forEach(b=>b.classList.remove("active"));if(button)button.classList.add("active");}
-function addMessage(message,type){const messages=document.getElementById("messages");if(!messages)return;const bubble=document.createElement("div");bubble.className=`message ${type}`;bubble.textContent=message;messages.appendChild(bubble);messages.scrollTop=messages.scrollHeight;}
-function clearChatDisplay(){const m=document.getElementById("messages");if(m)m.innerHTML="";chatHistory=[];}
-function showWelcomeMessage(force){const messages=document.getElementById("messages");if(!force&&messages&&messages.children.length>0)return;clearChatDisplay();addMessage(getText("initialMessage"),"bot");}
-function initializeSupabase(){if(!window.supabase){setAccountStatus("Supabase жүктөлгөн жок.");return;}try{supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);supabaseClient.auth.onAuthStateChange((e,session)=>{setTimeout(()=>updateAuthInterface(session?.user||null),0);});supabaseClient.auth.getSession().then(({data})=>updateAuthInterface(data.session?.user||null));}catch(e){setAccountStatus("Supabase ката.");}}
-async function updateAuthInterface(user){const prev=currentUser?.id||null;currentUser=user;const userElement=document.getElementById("accountUser");if(user){if(userElement)userElement.textContent="Кирдиңиз: "+user.email;setAccountStatus("Аккаунт туташты.");if(prev!==user.id){currentConversationId=null;showWelcomeMessage(true);}}else{if(userElement)userElement.textContent="Аккаунтка кире элексиз.";if(prev){currentConversationId=null;clearChatDisplay();showWelcomeMessage(true);}}}
-async function signUp(){if(!supabaseClient)return;const email=document.getElementById("authEmail")?.value.trim();const password=document.getElementById("authPassword")?.value;if(!email||!password){setAccountStatus("Email жана сырсөз.");return;}const {error}=await supabaseClient.auth.signUp({email,password});setAccountStatus(error?error.message:"Катталды.");}
-async function signIn(){if(!supabaseClient)return;const email=document.getElementById("authEmail")?.value.trim();const password=document.getElementById("authPassword")?.value;if(!email||!password){setAccountStatus("Email жана сырсөз.");return;}const {error}=await supabaseClient.auth.signInWithPassword({email,password});setAccountStatus(error?error.message:"Кирдиңиз.");}
-async function signInWithGoogle(){if(!supabaseClient)return;await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.href}});}
-async function signOut(){if(!supabaseClient)return;await supabaseClient.auth.signOut();setAccountStatus("Чыктыңыз.");}
-function startNewConversation(){currentConversationId=null;clearChatDisplay();showWelcomeMessage(true);}
-async function sendMessage(event){event.preventDefault();const input=document.getElementById("userInput");const button=document.getElementById("sendButton");const status=document.getElementById("status");if(!input||!button||!status)return;let message=input.value.trim();if(!message&&selectedImage)message=getText("imagePrompt");if(!message&&!selectedImage){status.textContent=getText("empty");return;}const imageToSend=selectedImage;addMessage(message,"user");input.value="";button.disabled=true;status.textContent=getText("sending");try{chatHistory.push({role:"user",content:message});if(chatHistory.length>MAX_HISTORY)chatHistory=chatHistory.slice(-MAX_HISTORY);const systemText=buildSystemInstruction();const payload={message,language:currentLang,lang:currentLang,system:systemText,instructions:systemText,system_instruction:systemText,history:chatHistory.slice(0,-1),professional:true,company:"KYRGYZ AI",temperature:0.4,style:"professional"};if(imageToSend)payload.image=imageToSend;const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok)throw new Error(data.error||"Server error");let reply=data.reply||data.response||data.text||data.message;if(!reply)throw new Error("Empty");reply=polishReply(String(reply).trim());chatHistory.push({role:"assistant",content:reply});addMessage(reply,"bot");status.textContent="";speakText(reply);}catch(error){console.error(error);status.textContent=getText("error")+" "+error.message;}finally{button.disabled=false;input.focus();}}
-function speakText(text){try{if(!window.speechSynthesis||!text)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=currentLang==="ky"?"ky-KG":currentLang==="ru"?"ru-RU":"en-US";window.speechSynthesis.speak(u);}catch(e){}}
-async function startVoice(){setVoiceStatus("Үн режими даярдалууда.");}
-document.addEventListener("DOMContentLoaded",()=>{const form=document.getElementById("chatForm");if(form)form.addEventListener("submit",sendMessage);const voiceBtn=document.getElementById("voiceBtn");if(voiceBtn)voiceBtn.addEventListener("click",startVoice);setLang("ky");showWelcomeMessage(true);initializeSupabase();});
+
+function polishReply(r) {
+  if (!r) return r;
+  let t = String(r).trim();
+  t = t.replace(/^(Салам[!!. ]*)+/i, "");
+  t = t.replace(/^(Hello[!!. ]*)+/i, "");
+  t = t.replace(/^(Здравствуйте[!!. ]*)+/i, "");
+  return t.trim() || String(r).trim();
+}
+
+function $(id) { return document.getElementById(id); }
+
+function setAuthStatus(msg) {
+  const el = $("authStatus");
+  if (el) el.textContent = msg || "";
+}
+
+function setStatus(msg) {
+  const el = $("statusLine");
+  if (el) el.textContent = msg || "";
+}
+
+function showAuth(show) {
+  const auth = $("authScreen");
+  const app = $("appShell");
+  if (auth) auth.hidden = !show;
+  if (app) app.hidden = show;
+}
+
+function openDrawer(open) {
+  const d = $("drawer");
+  const o = $("drawerOverlay");
+  if (!d) return;
+  d.classList.toggle("open", open);
+  if (o) o.hidden = !open;
+}
+
+function hideEmpty() {
+  const e = $("emptyState");
+  if (e) e.hidden = true;
+}
+
+function addMessage(text, type) {
+  hideEmpty();
+  const box = $("messages");
+  if (!box) return;
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addUserImage(message, dataUrl) {
+  hideEmpty();
+  const box = $("messages");
+  if (!box) return;
+  const div = document.createElement("div");
+  div.className = "message user";
+  if (message) {
+    const t = document.createElement("div");
+    t.textContent = message;
+    div.appendChild(t);
+  }
+  const img = document.createElement("img");
+  img.src = dataUrl;
+  img.alt = "image";
+  div.appendChild(img);
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function clearChat() {
+  const box = $("messages");
+  if (box) {
+    box.innerHTML = "";
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.id = "emptyState";
+    empty.innerHTML = '<div class="empty-logo">K</div><h2>KYRGYZ AI</h2><p>Сурооңузду жазыңыз — профессионал жооп алыңыз</p>';
+    box.appendChild(empty);
+  }
+  chatHistory = [];
+  currentConversationId = null;
+}
+
+function initializeSupabase() {
+  if (!window.supabase) {
+    setAuthStatus("Supabase жүктөлгөн жок");
+    return;
+  }
+  try {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    supabaseClient.auth.onAuthStateChange((_e, session) => {
+      setTimeout(() => applyUser(session && session.user), 0);
+    });
+    supabaseClient.auth.getSession().then(({ data }) => {
+      applyUser(data.session && data.session.user);
+    });
+  } catch (e) {
+    console.error(e);
+    setAuthStatus("Auth катасы");
+  }
+}
+
+async function applyUser(user) {
+  currentUser = user || null;
+  if (user) {
+    showAuth(false);
+    const chip = $("userChip");
+    if (chip) chip.textContent = user.email || user.phone || user.id;
+    await loadConversations();
+  } else {
+    showAuth(true);
+    const chip = $("userChip");
+    if (chip) chip.textContent = "—";
+  }
+}
+
+async function signInEmail() {
+  if (!supabaseClient) return;
+  const email = ($("authEmail") && $("authEmail").value || "").trim();
+  const password = ($("authPassword") && $("authPassword").value) || "";
+  if (!email || !password) {
+    setAuthStatus("Email жана сырсөздү жазыңыз");
+    return;
+  }
+  setAuthStatus("Кирүү...");
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  setAuthStatus(error ? error.message : "Ийгиликтүү");
+}
+
+async function signUpEmail() {
+  if (!supabaseClient) return;
+  const email = ($("authEmail") && $("authEmail").value || "").trim();
+  const password = ($("authPassword") && $("authPassword").value) || "";
+  if (!email || !password) {
+    setAuthStatus("Email жана сырсөздү жазыңыз");
+    return;
+  }
+  if (password.length < 6) {
+    setAuthStatus("Сырсөз кеминде 6 белги");
+    return;
+  }
+  setAuthStatus("Катталуу...");
+  const { data, error } = await supabaseClient.auth.signUp({ email, password });
+  if (error) setAuthStatus(error.message);
+  else if (data.session) setAuthStatus("Аккаунт ачылды");
+  else setAuthStatus("Почтаңызды текшерип ырастаңыз");
+}
+
+async function signInGoogle() {
+  if (!supabaseClient) return;
+  setAuthStatus("Google...");
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: window.location.href.split("#")[0] }
+  });
+  if (error) setAuthStatus(error.message);
+}
+
+async function signInApple() {
+  if (!supabaseClient) return;
+  setAuthStatus("Apple...");
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: "apple",
+    options: { redirectTo: window.location.href.split("#")[0] }
+  });
+  if (error) {
+    setAuthStatus(error.message || "Apple кирүү азырынча жөндөлгөн жок (Supabase + Apple Developer)");
+  }
+}
+
+async function phoneSendCode() {
+  if (!supabaseClient) return;
+  let phone = ($("authPhone") && $("authPhone").value || "").trim().replace(/\s/g, "");
+  if (!phone.startsWith("+")) phone = "+" + phone.replace(/^\+/, "");
+  if (phone.length < 10) {
+    setAuthStatus("Толук номер жазыңыз (+996...)");
+    return;
+  }
+  setAuthStatus("SMS жөнөтүлүүдө...");
+  const { error } = await supabaseClient.auth.signInWithOtp({ phone });
+  if (error) {
+    setAuthStatus(error.message || "SMS иштебей жатат. Supabase Phone Auth күйгүзүңүз.");
+    return;
+  }
+  setAuthStatus("Код жөнөтүлдү");
+  const otp = $("authOtp");
+  const verify = $("btnPhoneVerify");
+  if (otp) { otp.hidden = false; otp.focus(); }
+  if (verify) verify.hidden = false;
+}
+
+async function phoneVerify() {
+  if (!supabaseClient) return;
+  let phone = ($("authPhone") && $("authPhone").value || "").trim().replace(/\s/g, "");
+  if (!phone.startsWith("+")) phone = "+" + phone;
+  const token = ($("authOtp") && $("authOtp").value || "").trim();
+  if (!token) {
+    setAuthStatus("SMS кодду жазыңыз");
+    return;
+  }
+  setAuthStatus("Текшерүү...");
+  const { error } = await supabaseClient.auth.verifyOtp({ phone, token, type: "sms" });
+  setAuthStatus(error ? error.message : "Ийгиликтүү");
+}
+
+async function signOut() {
+  if (!supabaseClient) return;
+  await supabaseClient.auth.signOut();
+  clearChat();
+  openDrawer(false);
+  showAuth(true);
+}
+
+async function loadConversations() {
+  const list = $("conversationList");
+  if (!list || !supabaseClient || !currentUser) return;
+  list.innerHTML = "";
+  try {
+    const { data, error } = await supabaseClient
+      .from("conversations")
+      .select("id,title,updated_at")
+      .eq("user_id", currentUser.id)
+      .order("updated_at", { ascending: false })
+      .limit(30);
+    if (error) throw error;
+    (data || []).forEach((c) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "conv-item";
+      b.textContent = c.title || "Сүйлөшүү";
+      b.onclick = () => openConversation(c.id);
+      list.appendChild(b);
+    });
+    if (!data || !data.length) {
+      list.innerHTML = '<div class="conv-item" style="color:#8a8a8a">Сүйлөшүү жок</div>';
+    }
+  } catch (e) {
+    list.innerHTML = '<div class="conv-item" style="color:#8a8a8a">Тарых азырынча жок</div>';
+  }
+}
+
+async function openConversation(id) {
+  currentConversationId = id;
+  openDrawer(false);
+}
+
+async function ensureConversation() {
+  if (!supabaseClient || !currentUser) return null;
+  if (currentConversationId) return currentConversationId;
+  try {
+    const { data, error } = await supabaseClient
+      .from("conversations")
+      .insert({ user_id: currentUser.id, title: "Жаңы сүйлөшүү" })
+      .select("id")
+      .single();
+    if (error) throw error;
+    currentConversationId = data.id;
+    return data.id;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function saveMessage(role, content) {
+  if (!supabaseClient || !currentUser) return;
+  try {
+    const cid = await ensureConversation();
+    if (!cid) return;
+    await supabaseClient.from("messages").insert({
+      conversation_id: cid,
+      user_id: currentUser.id,
+      role,
+      content
+    });
+  } catch (e) {}
+}
+
+async function sendMessage(event) {
+  if (event) event.preventDefault();
+  if (!currentUser) {
+    showAuth(true);
+    setAuthStatus("Алгач кириңиз");
+    return;
+  }
+  const input = $("userInput");
+  const button = $("sendButton");
+  if (!input || !button) return;
+  let message = input.value.trim();
+  if (!message && selectedImage) message = "Бул сүрөттү талдап бер";
+  if (!message && !selectedImage) return;
+
+  const imageToSend = selectedImage;
+  if (imageToSend) addUserImage(message, imageToSend);
+  else addMessage(message, "user");
+
+  input.value = "";
+  button.disabled = true;
+  setStatus("Жооп жазылууда...");
+
+  try {
+    chatHistory.push({ role: "user", content: message + (imageToSend ? " [image]" : "") });
+    if (chatHistory.length > MAX_HISTORY) chatHistory = chatHistory.slice(-MAX_HISTORY);
+    await saveMessage("user", message);
+
+    const systemText = buildSystemInstruction();
+    const payload = {
+      message,
+      language: currentLang,
+      lang: currentLang,
+      system: systemText,
+      instructions: systemText,
+      system_instruction: systemText,
+      history: chatHistory.slice(0, -1),
+      professional: true,
+      company: "KYRGYZ AI",
+      temperature: 0.4,
+      style: "professional"
+    };
+    if (imageToSend) payload.image = imageToSend;
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Server error");
+    let reply = data.reply || data.response || data.text || data.message;
+    if (!reply) throw new Error("Empty response");
+    reply = polishReply(String(reply).trim());
+
+    chatHistory.push({ role: "assistant", content: reply });
+    addMessage(reply, "bot");
+    await saveMessage("assistant", reply);
+    setStatus("");
+    if (imageToSend) clearImage();
+  } catch (err) {
+    console.error(err);
+    setStatus("Ката: " + (err.message || "байланыш"));
+  } finally {
+    button.disabled = false;
+    input.focus();
+  }
+}
+
+function clearImage() {
+  selectedImage = null;
+  const prev = $("imagePreview");
+  const img = $("previewImage");
+  const file = $("imageInput");
+  if (prev) prev.hidden = true;
+  if (img) img.src = "";
+  if (file) file.value = "";
+}
+
+function onImageSelected(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    selectedImage = reader.result;
+    const prev = $("imagePreview");
+    const img = $("previewImage");
+    if (img) img.src = selectedImage;
+    if (prev) prev.hidden = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function startVoice() {
+  if (isRecording && mediaRecorder) {
+    mediaRecorder.stop();
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setStatus("Микрофон колдоого алынбайт");
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size) recordedChunks.push(e.data);
+    };
+    mediaRecorder.onstop = async () => {
+      isRecording = false;
+      stream.getTracks().forEach((t) => t.stop());
+      setStatus("Үн иштетилүүдө...");
+      try {
+        const blob = new Blob(recordedChunks, { type: "audio/webm" });
+        const fd = new FormData();
+        fd.append("audio", blob, "voice.webm");
+        fd.append("language", currentLang);
+        const res = await fetch(TRANSCRIBE_URL, { method: "POST", body: fd });
+        const data = await res.json();
+        const text = data.text || data.transcript || "";
+        if (text && $("userInput")) {
+          $("userInput").value = text;
+          setStatus("");
+        } else setStatus("Үн таанылган жок");
+      } catch (e) {
+        setStatus("Үн катасы");
+      }
+    };
+    mediaRecorder.start();
+    isRecording = true;
+    setStatus("Жаздыруу... кайра басыңыз");
+  } catch (e) {
+    setStatus("Микрофон уруксаты керек");
+  }
+}
+
+function bindUI() {
+  $("btnSignIn") && $("btnSignIn").addEventListener("click", signInEmail);
+  $("btnSignUp") && $("btnSignUp").addEventListener("click", signUpEmail);
+  $("btnGoogle") && $("btnGoogle").addEventListener("click", signInGoogle);
+  $("btnApple") && $("btnApple").addEventListener("click", signInApple);
+  $("btnPhoneSend") && $("btnPhoneSend").addEventListener("click", phoneSendCode);
+  $("btnPhoneVerify") && $("btnPhoneVerify").addEventListener("click", phoneVerify);
+  $("btnSignOut") && $("btnSignOut").addEventListener("click", signOut);
+  $("btnOpenDrawer") && $("btnOpenDrawer").addEventListener("click", () => openDrawer(true));
+  $("btnCloseDrawer") && $("btnCloseDrawer").addEventListener("click", () => openDrawer(false));
+  $("drawerOverlay") && $("drawerOverlay").addEventListener("click", () => openDrawer(false));
+  $("btnNewChat") && $("btnNewChat").addEventListener("click", () => {
+    clearChat();
+    openDrawer(false);
+  });
+  $("chatForm") && $("chatForm").addEventListener("submit", sendMessage);
+  $("imageBtn") && $("imageBtn").addEventListener("click", () => $("imageInput") && $("imageInput").click());
+  $("imageInput") && $("imageInput").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) onImageSelected(f);
+  });
+  $("removeImageBtn") && $("removeImageBtn").addEventListener("click", clearImage);
+  $("voiceBtn") && $("voiceBtn").addEventListener("click", startVoice);
+  $("btnVoiceHeader") && $("btnVoiceHeader").addEventListener("click", startVoice);
+
+  document.querySelectorAll(".auth-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".auth-tab").forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      const name = tab.getAttribute("data-tab");
+      if ($("emailAuth")) $("emailAuth").hidden = name !== "email";
+      if ($("phoneAuth")) $("phoneAuth").hidden = name !== "phone";
+    });
+  });
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentLang = btn.getAttribute("data-lang") || "ky";
+      chatHistory = [];
+    });
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  bindUI();
+  initializeSupabase();
+});
