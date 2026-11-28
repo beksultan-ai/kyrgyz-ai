@@ -1,5 +1,5 @@
 /* KYRGYZ AI — PWA Service Worker */
-const CACHE = "kyrgyz-ai-v1";
+const CACHE = "kyrgyz-ai-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,9 +7,7 @@ const ASSETS = [
   "./script.js",
   "./intro.js",
   "./manifest.webmanifest",
-  "./icon.svg",
-  "./icon-192.png",
-  "./icon-512.png"
+  "./icon.svg"
 ];
 
 self.addEventListener("install", (event) => {
