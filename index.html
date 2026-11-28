@@ -4,56 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#05050f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KYRGYZ AI">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
   <meta name="google-site-verification" content="AxCGRgg25nhYal6yspsYbiUj15F0xoBvdQcZG8NlGKg" />
 
-  <!-- Google издөөдө чыгуучу текст -->
   <title>Кыргыз Ай — Кыргызстанда жасалган алгачкы жасалма интеллект | KYRGYZ AI</title>
-  <meta name="description" content="Кыргыз Ай (KYRGYZ AI) — Кыргызстанда жасалган алгачкы жасалма интеллект. Кыргызча, орусча, англисче сүйлөшкөн AI платформа. Chat, үн жана сүрөт.">
-  <meta name="keywords" content="кыргыз ай, кыргызстанда жасалган алгачкы жасалма интеллект, кыргыз ai, KYRGYZ AI, жасалма интеллект кыргызстан, ai кыргызча">
+  <meta name="description" content="Кыргыз Ай (KYRGYZ AI) — Кыргызстанда жасалган алгачкы жасалма интеллект. Кыргызча, орусча, англисче сүйлөшкөн AI платформа.">
+  <meta name="keywords" content="кыргыз ай, кыргызстанда жасалган алгачкы жасалма интеллект, кыргыз ai, KYRGYZ AI">
   <meta name="author" content="KYRGYZ AI">
-  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://beksultan-ai.github.io/kyrgyz-ai/">
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ky_KG">
   <meta property="og:url" content="https://beksultan-ai.github.io/kyrgyz-ai/">
   <meta property="og:title" content="Кыргыз Ай — Кыргызстанда жасалган алгачкы жасалма интеллект">
-  <meta property="og:description" content="Кыргызстанда жасалган алгачкы жасалма интеллект. Кыргызча сүйлөгөн AI — KYRGYZ AI.">
+  <meta property="og:description" content="Кыргызстанда жасалган алгачкы жасалма интеллект. KYRGYZ AI.">
   <meta property="og:site_name" content="Кыргыз Ай | KYRGYZ AI">
-
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Кыргыз Ай — Кыргызстанда жасалган алгачкы жасалма интеллект">
-  <meta name="twitter:description" content="Кыргызстанда жасалган алгачкы жасалма интеллект. Кыргызча · Орусча · Англисче.">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "KYRGYZ AI",
-    "alternateName": ["Кыргыз Ай", "Kyrgyz AI", "Кыргызстанда жасалган алгачкы жасалма интеллект"],
-    "url": "https://beksultan-ai.github.io/kyrgyz-ai/",
-    "description": "Кыргызстанда жасалган алгачкы жасалма интеллект. Кыргызча, орусча жана англисче AI платформа.",
-    "slogan": "Кыргызстанда жасалган алгачкы жасалма интеллект",
-    "foundingLocation": { "@type": "Place", "name": "Kyrgyzstan" },
-    "areaServed": "Worldwide",
-    "knowsLanguage": ["ky", "ru", "en"]
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "Кыргыз Ай — Кыргызстанда жасалган алгачкы жасалма интеллект",
-    "url": "https://beksultan-ai.github.io/kyrgyz-ai/",
-    "description": "Кыргызстанда жасалган алгачкы жасалма интеллект. KYRGYZ AI платформасы.",
-    "inLanguage": ["ky", "ru", "en"]
-  }
-  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body class="is-intro">
   <div id="siteIntro" class="site-intro">
@@ -231,5 +209,14 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="intro.js?v=3"></script>
   <script src="script.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function (err) {
+          console.warn("SW register:", err);
+        });
+      });
+    }
+  </script>
 </body>
 </html>
