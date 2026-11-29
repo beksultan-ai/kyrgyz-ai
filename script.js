@@ -57,8 +57,14 @@ function setStatus(msg) {
 function showAuth(show) {
   const auth = $("authScreen");
   const app = $("appShell");
-  if (auth) auth.hidden = !show;
-  if (app) app.hidden = show;
+  if (auth) {
+    auth.hidden = !show;
+    auth.style.display = show ? "" : "none";
+  }
+  if (app) {
+    app.hidden = show;
+    app.style.display = show ? "none" : "flex";
+  }
 }
 
 function openDrawer(open) {
@@ -168,10 +174,17 @@ function initializeSupabase() {
     });
     supabaseClient.auth.onAuthStateChange((event, session) => {
       console.log("auth event:", event);
-      setTimeout(() => applyUser(session && session.user), 0);
+      setTimeout(() => {
+        if (!session && currentUser && currentUser.isGuest) return;
+        applyUser(session && session.user);
+      }, 0);
     });
     handleOAuthCallback().then(() => supabaseClient.auth.getSession()).then((res) => {
-      if (res && res.data) applyUser(res.data.session && res.data.session.user);
+      if (res && res.data) {
+        if (!( !res.data.session && currentUser && currentUser.isGuest)) {
+          applyUser(res.data.session && res.data.session.user);
+        }
+      }
     }).catch((e) => console.error(e));
   } catch (e) {
     console.error(e);
@@ -180,13 +193,17 @@ function initializeSupabase() {
 }
 
 async function applyUser(user) {
-  currentUser = user || null;
+  if (!user && currentUser && currentUser.isGuest) {
+    return;
+  }
   if (user) {
+    currentUser = user;
     showAuth(false);
     const chip = $("userChip");
     if (chip) chip.textContent = user.email || user.phone || user.id;
     await loadConversations();
   } else {
+    currentUser = null;
     showAuth(true);
     const chip = $("userChip");
     if (chip) chip.textContent = "—";
@@ -229,7 +246,6 @@ async function signInGoogle() {
   if (!supabaseClient) return;
   setAuthStatus("Google...");
   const redirectTo = getRedirectUrl();
-  console.log("Google redirectTo:", redirectTo);
   const { error } = await supabaseClient.auth.signInWithOAuth({
     provider: "google",
     options: {
@@ -247,9 +263,7 @@ async function signInApple() {
     provider: "apple",
     options: { redirectTo: getRedirectUrl() }
   });
-  if (error) {
-    setAuthStatus(error.message || "Apple кирүү азырынча жөндөлгөн жок");
-  }
+  if (error) setAuthStatus(error.message || "Apple кирүү азырынча жөндөлгөн жок");
 }
 
 async function phoneSendCode() {
