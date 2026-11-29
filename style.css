@@ -145,15 +145,20 @@ html, body {
 }
 .message img { max-width: 100%; border-radius: 12px; margin-top: 8px; display: block; }
 .image-preview {
-  margin: 0 14px 8px; position: relative; display: none; max-width: 160px;
+  margin: 0 14px 8px; position: relative; display: none !important; max-width: 160px;
 }
-.image-preview[hidden] { display: none !important; }
-.image-preview.is-visible { display: inline-block; }
-.image-preview img { width: 100%; border-radius: 12px; border: 1px solid var(--border); }
-.image-preview button {
+.image-preview.is-visible {
+  display: inline-block !important;
+}
+.image-preview img { width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block; }
+#removeImageBtn {
+  display: none !important;
   position: absolute; top: -8px; right: -8px; width: 28px; height: 28px;
   border-radius: 50%; border: 0; background: var(--danger); color: #fff; cursor: pointer;
   z-index: 2;
+}
+.image-preview.is-visible #removeImageBtn {
+  display: grid !important; place-items: center;
 }
 .status-line { min-height: 18px; padding: 0 16px; font-size: 12px; color: var(--muted); }
 .composer {
