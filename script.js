@@ -118,14 +118,26 @@ function clearChat() {
   currentConversationId = null;
 }
 
+function getRedirectUrl() {
+  return window.location.origin + window.location.pathname.replace(/\/index\.html$/, "/");
+}
+
 function initializeSupabase() {
   if (!window.supabase) {
     setAuthStatus("Supabase жүктөлгөн жок");
     return;
   }
   try {
-    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-    supabaseClient.auth.onAuthStateChange((_e, session) => {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: {
+        detectSessionInUrl: true,
+        persistSession: true,
+        autoRefreshToken: true,
+        flowType: "pkce"
+      }
+    });
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      console.log("auth event:", event);
       setTimeout(() => applyUser(session && session.user), 0);
     });
     supabaseClient.auth.getSession().then(({ data }) => {
@@ -186,9 +198,14 @@ async function signUpEmail() {
 async function signInGoogle() {
   if (!supabaseClient) return;
   setAuthStatus("Google...");
+  const redirectTo = getRedirectUrl();
+  console.log("Google redirectTo:", redirectTo);
   const { error } = await supabaseClient.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: window.location.href.split("#")[0] }
+    options: {
+      redirectTo: redirectTo,
+      queryParams: { access_type: "offline", prompt: "select_account" }
+    }
   });
   if (error) setAuthStatus(error.message);
 }
@@ -198,7 +215,7 @@ async function signInApple() {
   setAuthStatus("Apple...");
   const { error } = await supabaseClient.auth.signInWithOAuth({
     provider: "apple",
-    options: { redirectTo: window.location.href.split("#")[0] }
+    options: { redirectTo: getRedirectUrl() }
   });
   if (error) {
     setAuthStatus(error.message || "Apple кирүү азырынча жөндөлгөн жок (Supabase + Apple Developer)");
