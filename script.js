@@ -118,8 +118,38 @@ function clearChat() {
   currentConversationId = null;
 }
 
+function enterAsGuest() {
+  currentUser = { id: "guest", email: "мейман@local", isGuest: true };
+  showAuth(false);
+  const chip = $("userChip");
+  if (chip) chip.textContent = "Мейман";
+  setAuthStatus("");
+}
+
 function getRedirectUrl() {
   return window.location.origin + window.location.pathname.replace(/\/index\.html$/, "/");
+}
+
+async function handleOAuthCallback() {
+  if (!supabaseClient) return;
+  const url = new URL(window.location.href);
+  const code = url.searchParams.get("code");
+  const err = url.searchParams.get("error_description") || url.searchParams.get("error");
+  if (err) {
+    setAuthStatus(String(err));
+    return;
+  }
+  if (code) {
+    setAuthStatus("Google ырастоо...");
+    const { data, error } = await supabaseClient.auth.exchangeCodeForSession(code);
+    if (error) {
+      console.error(error);
+      setAuthStatus(error.message || "OAuth катасы");
+      return;
+    }
+    window.history.replaceState({}, document.title, getRedirectUrl());
+    applyUser(data.session && data.session.user);
+  }
 }
 
 function initializeSupabase() {
@@ -140,9 +170,9 @@ function initializeSupabase() {
       console.log("auth event:", event);
       setTimeout(() => applyUser(session && session.user), 0);
     });
-    supabaseClient.auth.getSession().then(({ data }) => {
-      applyUser(data.session && data.session.user);
-    });
+    handleOAuthCallback().then(() => supabaseClient.auth.getSession()).then((res) => {
+      if (res && res.data) applyUser(res.data.session && res.data.session.user);
+    }).catch((e) => console.error(e));
   } catch (e) {
     console.error(e);
     setAuthStatus("Auth катасы");
@@ -218,7 +248,7 @@ async function signInApple() {
     options: { redirectTo: getRedirectUrl() }
   });
   if (error) {
-    setAuthStatus(error.message || "Apple кирүү азырынча жөндөлгөн жок (Supabase + Apple Developer)");
+    setAuthStatus(error.message || "Apple кирүү азырынча жөндөлгөн жок");
   }
 }
 
@@ -233,7 +263,7 @@ async function phoneSendCode() {
   setAuthStatus("SMS жөнөтүлүүдө...");
   const { error } = await supabaseClient.auth.signInWithOtp({ phone });
   if (error) {
-    setAuthStatus(error.message || "SMS иштебей жатат. Supabase Phone Auth күйгүзүңүз.");
+    setAuthStatus(error.message || "SMS иштебей жатат");
     return;
   }
   setAuthStatus("Код жөнөтүлдү");
@@ -258,6 +288,13 @@ async function phoneVerify() {
 }
 
 async function signOut() {
+  if (currentUser && currentUser.isGuest) {
+    currentUser = null;
+    clearChat();
+    openDrawer(false);
+    showAuth(true);
+    return;
+  }
   if (!supabaseClient) return;
   await supabaseClient.auth.signOut();
   clearChat();
@@ -267,7 +304,7 @@ async function signOut() {
 
 async function loadConversations() {
   const list = $("conversationList");
-  if (!list || !supabaseClient || !currentUser) return;
+  if (!list || !supabaseClient || !currentUser || currentUser.isGuest) return;
   list.innerHTML = "";
   try {
     const { data, error } = await supabaseClient
@@ -299,7 +336,7 @@ async function openConversation(id) {
 }
 
 async function ensureConversation() {
-  if (!supabaseClient || !currentUser) return null;
+  if (!supabaseClient || !currentUser || currentUser.isGuest) return null;
   if (currentConversationId) return currentConversationId;
   try {
     const { data, error } = await supabaseClient
@@ -316,7 +353,7 @@ async function ensureConversation() {
 }
 
 async function saveMessage(role, content) {
-  if (!supabaseClient || !currentUser) return;
+  if (!supabaseClient || !currentUser || currentUser.isGuest) return;
   try {
     const cid = await ensureConversation();
     if (!cid) return;
@@ -466,6 +503,7 @@ async function startVoice() {
 
 function bindUI() {
   $("btnSignIn") && $("btnSignIn").addEventListener("click", signInEmail);
+  $("btnGuest") && $("btnGuest").addEventListener("click", enterAsGuest);
   $("btnSignUp") && $("btnSignUp").addEventListener("click", signUpEmail);
   $("btnGoogle") && $("btnGoogle").addEventListener("click", signInGoogle);
   $("btnApple") && $("btnApple").addEventListener("click", signInApple);
