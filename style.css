@@ -144,11 +144,16 @@ html, body {
   border-bottom-left-radius: 6px;
 }
 .message img { max-width: 100%; border-radius: 12px; margin-top: 8px; display: block; }
-.image-preview { margin: 0 14px 8px; position: relative; display: inline-block; max-width: 160px; }
+.image-preview {
+  margin: 0 14px 8px; position: relative; display: none; max-width: 160px;
+}
+.image-preview[hidden] { display: none !important; }
+.image-preview.is-visible { display: inline-block; }
 .image-preview img { width: 100%; border-radius: 12px; border: 1px solid var(--border); }
 .image-preview button {
   position: absolute; top: -8px; right: -8px; width: 28px; height: 28px;
   border-radius: 50%; border: 0; background: var(--danger); color: #fff; cursor: pointer;
+  z-index: 2;
 }
 .status-line { min-height: 18px; padding: 0 16px; font-size: 12px; color: var(--muted); }
 .composer {
