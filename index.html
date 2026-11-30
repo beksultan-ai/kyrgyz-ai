@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="icon.svg">
   <title>KYRGYZ AI</title>
   <meta name="description" content="Кыргызстанда жасалган алгачкы жасалма интеллект. Кыргыз Ай — профессионал AI чат.">
-  <link rel="stylesheet" href="style.css?v=app4">
+  <link rel="stylesheet" href="style.css?v=app5">
 </head>
 <body>
   <div id="authScreen" class="auth-screen">
@@ -23,6 +23,11 @@
         <h1>KYRGYZ AI</h1>
         <p>Кыргызстанда жасалган алгачкы жасалма интеллект</p>
       </div>
+
+      <button type="button" class="btn-main" id="btnGuest">Мейман катары кирүү</button>
+
+      <div class="auth-divider"><span>же аккаунт менен</span></div>
+
       <div class="auth-tabs">
         <button type="button" class="auth-tab active" data-tab="email">Email</button>
         <button type="button" class="auth-tab" data-tab="phone">Телефон</button>
@@ -43,7 +48,6 @@
       <div class="auth-divider"><span>же</span></div>
       <button type="button" class="btn-oauth" id="btnGoogle"><span class="oauth-icon">G</span> Google менен кирүү</button>
       <button type="button" class="btn-oauth" id="btnApple"><span class="oauth-icon">A</span> Apple менен кирүү</button>
-      <button type="button" class="btn-ghost" id="btnGuest">Мейман катары кирүү</button>
       <p id="authStatus" class="auth-status"></p>
       <p class="auth-footer">Кирүү менен KYRGYZ AI шарттарына макул болосуз</p>
     </div>
@@ -100,7 +104,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=app4"></script>
+  <script src="script.js?v=app5"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
