@@ -24,18 +24,28 @@ const LANGUAGE_NAMES = {
   en: "English"
 };
 
-function buildSystemInstruction() {
+function buildSystemInstruction(userMessage, hasImage) {
   const lang = LANGUAGE_NAMES[currentLang] || LANGUAGE_NAMES.ky;
   const depth = replyMode === "pro"
     ? "Give thorough, detailed professional answers."
     : "Give clear, concise answers. Lead with the point.";
-  return [
+  const parts = [
     "You are KYRGYZ AI (Кыргыз Ай) — flagship professional AI from Kyrgyzstan.",
     "Reply 100% ONLY in " + lang + ". Never mix languages.",
     "Style: clear, direct, top-tier professional. " + depth,
     "Greet only once per conversation. Do not invent facts.",
-    "Images: analyze carefully what is in the photo; describe and answer the user question about it."
-  ].join(" ");
+    "NEVER repeat the same sentence or paragraph. Each sentence must be unique. Keep answers focused.",
+    "If the user sends a photo: describe people, clothes, place, mood accurately. Answer their question about the photo.",
+    "If the user asks for photo montage / photo edit / Photoshop / background change: you cannot output a new edited image yet. Be honest in one short reply: say you can analyze the photo and suggest a montage plan (style, background, text), but generating a new edited photo will come in the next update. Do NOT write long repeated definitions of montage."
+  ];
+  if (hasImage) {
+    parts.push("A photo is attached. Ground your answer in what is actually visible.");
+  }
+  const msg = (userMessage || "").toLowerCase();
+  if (/монтаж|montage|photoshop|фонду|background|edit the (photo|image)|өзгөрт/.test(msg)) {
+    parts.push("User wants montage/edit. Reply briefly and honestly; no repetitive encyclopedia text.");
+  }
+  return parts.join(" ");
 }
 
 function polishReply(r) {
@@ -44,7 +54,19 @@ function polishReply(r) {
   t = t.replace(/^(Салам[!!. ]*)+/i, "");
   t = t.replace(/^(Hello[!!. ]*)+/i, "");
   t = t.replace(/^(Здравствуйте[!!. ]*)+/i, "");
-  return t.trim() || String(r).trim();
+  const chunks = t.split(/(?<=[.!?。])\s+/).map((s) => s.trim()).filter(Boolean);
+  const unique = [];
+  const seen = new Set();
+  for (const c of chunks) {
+    const key = c.replace(/\s+/g, " ").toLowerCase();
+    if (seen.has(key)) continue;
+    if (unique.length && key.startsWith(unique[unique.length - 1].replace(/\s+/g, " ").toLowerCase().slice(0, 40))) continue;
+    seen.add(key);
+    unique.push(c);
+  }
+  t = unique.join(" ").trim();
+  if (t.length > 1200) t = t.slice(0, 1200).trim() + "…";
+  return t || String(r).trim().slice(0, 400);
 }
 
 function $(id) { return document.getElementById(id); }
@@ -356,7 +378,6 @@ async function sendMessage(event) {
   if (imageToSend) addUserImage(message, imageToSend);
   else addMessage(message, "user");
   input.value = "";
-  // Сүрөт превьюсун дароо өчүр (жөнөтүлгөндөн кийин)
   clearImage();
   button.disabled = true;
   setStatus("Жооп жазылууда...");
@@ -364,7 +385,7 @@ async function sendMessage(event) {
     chatHistory.push({ role: "user", content: message + (imageToSend ? " [image]" : "") });
     if (chatHistory.length > MAX_HISTORY) chatHistory = chatHistory.slice(-MAX_HISTORY);
     await saveMessage("user", message);
-    const systemText = buildSystemInstruction();
+    const systemText = buildSystemInstruction(message, !!imageToSend);
     const payload = {
       message, language: currentLang, lang: currentLang,
       system: systemText, instructions: systemText, system_instruction: systemText,
@@ -378,6 +399,19 @@ async function sendMessage(event) {
     let reply = data.reply || data.response || data.text || data.message;
     if (!reply) throw new Error("Empty response");
     reply = polishReply(String(reply).trim());
+    const low = (message || "").toLowerCase();
+    const isMontage = /монтаж|montage|photoshop|фонду өзгөрт|edit photo/.test(low);
+    if (isMontage && imageToSend) {
+      const words = reply.split(/\s+/);
+      const uniqRatio = new Set(words.map((w) => w.toLowerCase())).size / Math.max(words.length, 1);
+      if (reply.length > 500 && uniqRatio < 0.35) {
+        reply = currentLang === "ru"
+          ? "Сейчас я вижу ваше фото и могу его описать и предложить план монтажа (фон, стиль, текст). Готовый отредактированный файл пока не генерирую — эта функция добавляется в следующем обновлении. Напишите, какой фон/стиль хотите — составлю точный план."
+          : currentLang === "en"
+          ? "I can see your photo and describe it, and I can propose a montage plan (background, style, text). I cannot output a newly edited image file yet — that is coming in the next update. Tell me the style you want and I will give a precise plan."
+          : "Сүрөттү көрүп жатам: сүрөттөп берем жана монтаж планын (фон, стиль, текст) сунуштайм. Жаңы редакцияланган сүрөт файлын азырынча генерациялай албайм — бул кийинки жаңыртууда кошулат. Кандай фон/стиль каалайсыз — так план жазам.";
+      }
+    }
     chatHistory.push({ role: "assistant", content: reply });
     addMessage(reply, "bot");
     await saveMessage("assistant", reply);
