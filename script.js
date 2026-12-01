@@ -1,4 +1,4 @@
-/* KYRGYZ AI — Grok-like professional chat app */
+/* KYRGYZ AI — Landing + Chat */
 const API_URL = "https://kyrgyz-ai-server.bekskylyc.workers.dev/api/chat";
 const SPEAK_URL = "https://kyrgyz-ai-server.bekskylyc.workers.dev/api/speak";
 const TRANSCRIBE_URL = "https://kyrgyz-ai-server.bekskylyc.workers.dev/api/transcribe";
@@ -38,9 +38,7 @@ function buildSystemInstruction(userMessage, hasImage) {
     "If the user sends a photo: describe people, clothes, place, mood accurately. Answer their question about the photo.",
     "If the user asks for photo montage / photo edit / Photoshop / background change: you cannot output a new edited image yet. Be honest in one short reply: say you can analyze the photo and suggest a montage plan (style, background, text), but generating a new edited photo will come in the next update. Do NOT write long repeated definitions of montage."
   ];
-  if (hasImage) {
-    parts.push("A photo is attached. Ground your answer in what is actually visible.");
-  }
+  if (hasImage) parts.push("A photo is attached. Ground your answer in what is actually visible.");
   const msg = (userMessage || "").toLowerCase();
   if (/монтаж|montage|photoshop|фонду|background|edit the (photo|image)|өзгөрт/.test(msg)) {
     parts.push("User wants montage/edit. Reply briefly and honestly; no repetitive encyclopedia text.");
@@ -70,28 +68,81 @@ function polishReply(r) {
 }
 
 function $(id) { return document.getElementById(id); }
+function setAuthStatus(msg) { const el = $("authStatus"); if (el) el.textContent = msg || ""; }
+function setStatus(msg) { const el = $("statusLine"); if (el) el.textContent = msg || ""; }
 
-function setAuthStatus(msg) {
-  const el = $("authStatus");
-  if (el) el.textContent = msg || "";
-}
-
-function setStatus(msg) {
-  const el = $("statusLine");
-  if (el) el.textContent = msg || "";
+function showLanding(show) {
+  const land = $("landing");
+  if (land) land.hidden = !show;
+  document.body.classList.toggle("mode-landing", !!show);
+  document.body.classList.toggle("mode-app", !show);
 }
 
 function showAuth(show) {
   const auth = $("authScreen");
   const app = $("appShell");
-  if (auth) {
-    auth.hidden = !show;
-    auth.style.display = show ? "" : "none";
+  const land = $("landing");
+  if (show) {
+    if (land) land.hidden = true;
+    document.body.classList.remove("mode-landing");
+    document.body.classList.add("mode-app");
   }
-  if (app) {
-    app.hidden = show;
-    app.style.display = show ? "none" : "flex";
+  if (auth) { auth.hidden = !show; auth.style.display = show ? "" : "none"; }
+  if (app) { app.hidden = show; app.style.display = show ? "none" : "flex"; }
+}
+
+function goToChatGate() {
+  showLanding(false);
+  if (currentUser) showAuth(false);
+  else showAuth(true);
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+
+function playIntroSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(220, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.35);
+    o.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.7);
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.1);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 1.15);
+  } catch (e) {}
+}
+
+function vibrateIntro() {
+  try { if (navigator.vibrate) navigator.vibrate([30, 40, 30, 40, 60]); } catch (e) {}
+}
+
+function finishIntro() {
+  const cine = $("cinematicIntro");
+  if (cine) {
+    cine.classList.add("hide");
+    setTimeout(() => { cine.hidden = true; cine.style.display = "none"; }, 700);
   }
+  const hash = (location.hash || "").toLowerCase();
+  if (hash === "#chat" || hash === "#app") {
+    goToChatGate();
+  } else {
+    showLanding(true);
+    const auth = $("authScreen");
+    const app = $("appShell");
+    if (auth) { auth.hidden = true; auth.style.display = "none"; }
+    if (app) { app.hidden = true; app.style.display = "none"; }
+  }
+}
+
+function startIntro() {
+  vibrateIntro();
+  playIntroSound();
+  const skip = $("btnSkipIntro");
+  if (skip) skip.addEventListener("click", finishIntro, { once: true });
+  setTimeout(finishIntro, 2800);
 }
 
 function openDrawer(open) {
@@ -101,13 +152,7 @@ function openDrawer(open) {
   d.classList.toggle("open", open);
   if (o) o.hidden = !open;
 }
-
-function openModal(id, open) {
-  const el = $(id);
-  if (!el) return;
-  el.hidden = !open;
-}
-
+function openModal(id, open) { const el = $(id); if (!el) return; el.hidden = !open; }
 function toggleReplyMode() {
   replyMode = replyMode === "fast" ? "pro" : "fast";
   const btn = $("btnMode");
@@ -115,12 +160,7 @@ function toggleReplyMode() {
   const sel = $("settingMode");
   if (sel) sel.value = replyMode;
 }
-
-function hideEmpty() {
-  const e = $("emptyState");
-  if (e) e.hidden = true;
-}
-
+function hideEmpty() { const e = $("emptyState"); if (e) e.hidden = true; }
 function addMessage(text, type) {
   hideEmpty();
   const box = $("messages");
@@ -131,87 +171,61 @@ function addMessage(text, type) {
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
 }
-
 function addUserImage(message, dataUrl) {
   hideEmpty();
   const box = $("messages");
   if (!box) return;
   const div = document.createElement("div");
   div.className = "message user";
-  if (message) {
-    const t = document.createElement("div");
-    t.textContent = message;
-    div.appendChild(t);
-  }
+  if (message) { const t = document.createElement("div"); t.textContent = message; div.appendChild(t); }
   const img = document.createElement("img");
-  img.src = dataUrl;
-  img.alt = "image";
+  img.src = dataUrl; img.alt = "image";
   div.appendChild(img);
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
 }
-
 function clearChat() {
   const box = $("messages");
   if (box) {
     box.innerHTML = "";
     const empty = document.createElement("div");
-    empty.className = "empty-state";
-    empty.id = "emptyState";
+    empty.className = "empty-state"; empty.id = "emptyState";
     empty.innerHTML = '<div class="empty-logo">K</div><h2>KYRGYZ AI</h2><p>Сурооңузду жазыңыз — профессионал жооп алыңыз</p>';
     box.appendChild(empty);
   }
   chatHistory = [];
   currentConversationId = null;
 }
-
 function enterAsGuest() {
   currentUser = { id: "guest", email: "мейман@local", isGuest: true };
+  showLanding(false);
   showAuth(false);
   const chip = $("userChip");
   if (chip) chip.textContent = "Мейман";
   setAuthStatus("");
 }
-
 function getRedirectUrl() {
   return window.location.origin + window.location.pathname.replace(/\/index\.html$/, "/");
 }
-
 async function handleOAuthCallback() {
   if (!supabaseClient) return;
   const url = new URL(window.location.href);
   const code = url.searchParams.get("code");
   const err = url.searchParams.get("error_description") || url.searchParams.get("error");
-  if (err) {
-    setAuthStatus(String(err));
-    return;
-  }
+  if (err) { setAuthStatus(String(err)); return; }
   if (code) {
     setAuthStatus("Google ырастоо...");
     const { data, error } = await supabaseClient.auth.exchangeCodeForSession(code);
-    if (error) {
-      console.error(error);
-      setAuthStatus(error.message || "OAuth катасы");
-      return;
-    }
+    if (error) { setAuthStatus(error.message || "OAuth катасы"); return; }
     window.history.replaceState({}, document.title, getRedirectUrl());
     applyUser(data.session && data.session.user);
   }
 }
-
 function initializeSupabase() {
-  if (!window.supabase) {
-    setAuthStatus("Supabase жүктөлгөн жок");
-    return;
-  }
+  if (!window.supabase) { setAuthStatus("Supabase жүктөлгөн жок"); return; }
   try {
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: {
-        detectSessionInUrl: true,
-        persistSession: true,
-        autoRefreshToken: true,
-        flowType: "pkce"
-      }
+      auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, flowType: "pkce" }
     });
     supabaseClient.auth.onAuthStateChange((event, session) => {
       setTimeout(() => {
@@ -226,28 +240,25 @@ function initializeSupabase() {
         }
       }
     }).catch((e) => console.error(e));
-  } catch (e) {
-    console.error(e);
-    setAuthStatus("Auth катасы");
-  }
+  } catch (e) { setAuthStatus("Auth катасы"); }
 }
-
 async function applyUser(user) {
   if (!user && currentUser && currentUser.isGuest) return;
   if (user) {
     currentUser = user;
+    showLanding(false);
     showAuth(false);
     const chip = $("userChip");
     if (chip) chip.textContent = user.email || user.phone || user.id;
     await loadConversations();
   } else {
     currentUser = null;
-    showAuth(true);
+    const land = $("landing");
+    if (!(land && !land.hidden)) showAuth(true);
     const chip = $("userChip");
     if (chip) chip.textContent = "—";
   }
 }
-
 async function signInEmail() {
   if (!supabaseClient) return;
   const email = ($("authEmail") && $("authEmail").value || "").trim();
@@ -257,7 +268,6 @@ async function signInEmail() {
   const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
   setAuthStatus(error ? error.message : "Ийгиликтүү");
 }
-
 async function signUpEmail() {
   if (!supabaseClient) return;
   const email = ($("authEmail") && $("authEmail").value || "").trim();
@@ -270,7 +280,6 @@ async function signUpEmail() {
   else if (data.session) setAuthStatus("Аккаунт ачылды");
   else setAuthStatus("Почтаңызды текшерип ырастаңыз");
 }
-
 async function signInGoogle() {
   if (!supabaseClient) return;
   setAuthStatus("Google...");
@@ -280,17 +289,14 @@ async function signInGoogle() {
   });
   if (error) setAuthStatus(error.message);
 }
-
 async function signInApple() {
   if (!supabaseClient) return;
   setAuthStatus("Apple...");
   const { error } = await supabaseClient.auth.signInWithOAuth({
-    provider: "apple",
-    options: { redirectTo: getRedirectUrl() }
+    provider: "apple", options: { redirectTo: getRedirectUrl() }
   });
   if (error) setAuthStatus(error.message || "Apple кирүү азырынча жөндөлгөн жок");
 }
-
 async function phoneSendCode() {
   if (!supabaseClient) return;
   let phone = ($("authPhone") && $("authPhone").value || "").trim().replace(/\s/g, "");
@@ -300,12 +306,10 @@ async function phoneSendCode() {
   const { error } = await supabaseClient.auth.signInWithOtp({ phone });
   if (error) { setAuthStatus(error.message || "SMS иштебей жатат"); return; }
   setAuthStatus("Код жөнөтүлдү");
-  const otp = $("authOtp");
-  const verify = $("btnPhoneVerify");
+  const otp = $("authOtp"); const verify = $("btnPhoneVerify");
   if (otp) { otp.hidden = false; otp.focus(); }
   if (verify) verify.hidden = false;
 }
-
 async function phoneVerify() {
   if (!supabaseClient) return;
   let phone = ($("authPhone") && $("authPhone").value || "").trim().replace(/\s/g, "");
@@ -316,7 +320,6 @@ async function phoneVerify() {
   const { error } = await supabaseClient.auth.verifyOtp({ phone, token, type: "sms" });
   setAuthStatus(error ? error.message : "Ийгиликтүү");
 }
-
 async function signOut() {
   if (currentUser && currentUser.isGuest) {
     currentUser = null; clearChat(); openDrawer(false); showAuth(true); return;
@@ -325,7 +328,6 @@ async function signOut() {
   await supabaseClient.auth.signOut();
   clearChat(); openDrawer(false); showAuth(true);
 }
-
 async function loadConversations() {
   const list = $("conversationList");
   if (!list || !supabaseClient || !currentUser || currentUser.isGuest) return;
@@ -343,9 +345,7 @@ async function loadConversations() {
     list.innerHTML = '<div class="conv-item" style="color:#8a8a8a">Тарых азырынча жок</div>';
   }
 }
-
 async function openConversation(id) { currentConversationId = id; openDrawer(false); }
-
 async function ensureConversation() {
   if (!supabaseClient || !currentUser || currentUser.isGuest) return null;
   if (currentConversationId) return currentConversationId;
@@ -355,7 +355,6 @@ async function ensureConversation() {
     currentConversationId = data.id; return data.id;
   } catch (e) { return null; }
 }
-
 async function saveMessage(role, content) {
   if (!supabaseClient || !currentUser || currentUser.isGuest) return;
   try {
@@ -364,7 +363,6 @@ async function saveMessage(role, content) {
     await supabaseClient.from("messages").insert({ conversation_id: cid, user_id: currentUser.id, role, content });
   } catch (e) {}
 }
-
 async function sendMessage(event) {
   if (event) event.preventDefault();
   if (!currentUser) { showAuth(true); setAuthStatus("Алгач кириңиз"); return; }
@@ -406,10 +404,10 @@ async function sendMessage(event) {
       const uniqRatio = new Set(words.map((w) => w.toLowerCase())).size / Math.max(words.length, 1);
       if (reply.length > 500 && uniqRatio < 0.35) {
         reply = currentLang === "ru"
-          ? "Сейчас я вижу ваше фото и могу его описать и предложить план монтажа (фон, стиль, текст). Готовый отредактированный файл пока не генерирую — эта функция добавляется в следующем обновлении. Напишите, какой фон/стиль хотите — составлю точный план."
+          ? "Сейчас я вижу ваше фото и могу его описать и предложить план монтажа. Готовый файл пока не генерирую — в следующем обновлении."
           : currentLang === "en"
-          ? "I can see your photo and describe it, and I can propose a montage plan (background, style, text). I cannot output a newly edited image file yet — that is coming in the next update. Tell me the style you want and I will give a precise plan."
-          : "Сүрөттү көрүп жатам: сүрөттөп берем жана монтаж планын (фон, стиль, текст) сунуштайм. Жаңы редакцияланган сүрөт файлын азырынча генерациялай албайм — бул кийинки жаңыртууда кошулат. Кандай фон/стиль каалайсыз — так план жазам.";
+          ? "I can see your photo and propose a montage plan. I cannot output an edited image file yet."
+          : "Сүрөттү көрүп жатам жана монтаж планын берем. Жаңы редакцияланган файл азырынча жок — кийинки жаңыртууда кошулат.";
       }
     }
     chatHistory.push({ role: "assistant", content: reply });
@@ -425,45 +423,26 @@ async function sendMessage(event) {
     if (input) { input.placeholder = "Сурооңузду жазыңыз..."; input.focus(); }
   }
 }
-
 function clearImage() {
   selectedImage = null;
-  const prev = $("imagePreview");
-  const img = $("previewImage");
-  const file = $("imageInput");
-  if (img) {
-    img.removeAttribute("src");
-    img.src = "";
-    img.style.display = "none";
-  }
-  if (prev) {
-    prev.hidden = true;
-    prev.classList.remove("is-visible");
-    prev.style.display = "none";
-  }
+  const prev = $("imagePreview"); const img = $("previewImage"); const file = $("imageInput");
+  if (img) { img.removeAttribute("src"); img.src = ""; img.style.display = "none"; }
+  if (prev) { prev.hidden = true; prev.classList.remove("is-visible"); prev.style.display = "none"; }
   if (file) file.value = "";
-  if (prev && prev.classList) prev.classList.remove("is-visible");
 }
-
 function onImageSelected(file) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
     selectedImage = reader.result;
-    const prev = $("imagePreview");
-    const img = $("previewImage");
+    const prev = $("imagePreview"); const img = $("previewImage");
     if (img) { img.src = selectedImage; img.style.display = "block"; }
-    if (prev) {
-      prev.hidden = false;
-      prev.style.display = "";
-      prev.classList.add("is-visible");
-    }
+    if (prev) { prev.hidden = false; prev.style.display = ""; prev.classList.add("is-visible"); }
     const input = $("userInput");
     if (input) { input.focus(); input.placeholder = "Сүрөт жөнүндө сурооңузду жазыңыз..."; }
   };
   reader.readAsDataURL(file);
 }
-
 async function startVoice() {
   if (isRecording && mediaRecorder) { mediaRecorder.stop(); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setStatus("Микрофон колдоого алынбайт"); return; }
@@ -493,7 +472,6 @@ async function startVoice() {
     setStatus("Жаздыруу... кайра басыңыз");
   } catch (e) { setStatus("Микрофон уруксаты керек"); }
 }
-
 function bindUI() {
   $("btnSignIn") && $("btnSignIn").addEventListener("click", signInEmail);
   $("btnGuest") && $("btnGuest").addEventListener("click", enterAsGuest);
@@ -532,7 +510,7 @@ function bindUI() {
     card.addEventListener("click", () => {
       const plan = card.getAttribute("data-plan");
       const note = $("proNote");
-      if (note) note.textContent = "План тандалды: " + (plan === "year" ? "Жылдык 2490 сом" : "Айлык 299 сом") + ". Төлөм (Stripe) кийин кошулат.";
+      if (note) note.textContent = "План тандалды: " + (plan === "year" ? "Жылдык 2490 сом" : "Айлык 299 сом") + ". Төлөм кийин.";
     });
   });
   ["settingsModal", "proModal"].forEach((id) => {
@@ -558,9 +536,32 @@ function bindUI() {
     });
   });
 }
-
+function bindLanding() {
+  ["btnOpenChat", "btnOpenChat2", "btnNavChat"].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener("click", () => {
+      try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+      goToChatGate();
+    });
+  });
+  const back = $("btnBackLanding");
+  if (back) back.addEventListener("click", () => {
+    showAuth(false);
+    const app = $("appShell");
+    if (app) { app.hidden = true; app.style.display = "none"; }
+    showLanding(true);
+  });
+}
 document.addEventListener("DOMContentLoaded", () => {
+  const auth = $("authScreen");
+  const app = $("appShell");
+  const land = $("landing");
+  if (auth) { auth.hidden = true; auth.style.display = "none"; }
+  if (app) { app.hidden = true; app.style.display = "none"; }
+  if (land) land.hidden = true;
   bindUI();
+  bindLanding();
   clearImage();
   initializeSupabase();
+  startIntro();
 });
