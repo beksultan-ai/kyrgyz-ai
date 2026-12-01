@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="icon.svg">
   <title>KYRGYZ AI</title>
   <meta name="description" content="Кыргызстанда жасалган алгачкы жасалма интеллект. Кыргыз Ай — профессионал AI чат.">
-  <link rel="stylesheet" href="style.css?v=app6">
+  <link rel="stylesheet" href="style.css?v=app7">
 </head>
 <body>
   <div id="authScreen" class="auth-screen">
@@ -23,11 +23,8 @@
         <h1>KYRGYZ AI</h1>
         <p>Кыргызстанда жасалган алгачкы жасалма интеллект</p>
       </div>
-
       <button type="button" class="btn-main" id="btnGuest">Мейман катары кирүү</button>
-
       <div class="auth-divider"><span>же аккаунт менен</span></div>
-
       <div class="auth-tabs">
         <button type="button" class="auth-tab active" data-tab="email">Email</button>
         <button type="button" class="auth-tab" data-tab="phone">Телефон</button>
@@ -56,7 +53,7 @@
   <div id="appShell" class="app-shell" hidden>
     <aside id="drawer" class="drawer">
       <div class="drawer-top">
-        <button type="button" class="icon-round" id="btnCloseDrawer">X</button>
+        <button type="button" class="icon-round" id="btnCloseDrawer">✕</button>
         <button type="button" class="btn-new-chat" id="btnNewChat">+ Жаңы чат</button>
       </div>
       <div class="drawer-section">
@@ -64,6 +61,8 @@
         <div id="conversationList" class="conv-list"></div>
       </div>
       <div class="drawer-bottom">
+        <button type="button" class="drawer-link" id="btnOpenSettings">⚙ Настройкалар</button>
+        <button type="button" class="drawer-link pro" id="btnOpenPro">✦ KYRGYZ AI Pro</button>
         <div class="lang-row">
           <button type="button" class="lang-btn active" data-lang="ky">KY</button>
           <button type="button" class="lang-btn" data-lang="ru">RU</button>
@@ -77,10 +76,11 @@
 
     <main class="chat-main">
       <header class="chat-top">
-        <button type="button" class="icon-round" id="btnOpenDrawer">=</button>
+        <button type="button" class="icon-round" id="btnOpenDrawer">☰</button>
         <div class="chat-brand"><span class="brand-dot"></span><span>KYRGYZ AI</span></div>
-        <button type="button" class="icon-round" id="btnVoiceHeader">M</button>
+        <button type="button" class="icon-round" id="btnOpenSettingsTop">⚙</button>
       </header>
+
       <div id="messages" class="messages">
         <div class="empty-state" id="emptyState">
           <div class="empty-logo">K</div>
@@ -88,23 +88,94 @@
           <p>Сурооңузду жазыңыз — профессионал жооп алыңыз</p>
         </div>
       </div>
-      <div id="imagePreview" class="image-preview" hidden>
-        <img id="previewImage" alt="">
-        <button type="button" id="removeImageBtn">X</button>
-      </div>
+
       <div id="statusLine" class="status-line"></div>
-      <form id="chatForm" class="composer">
-        <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" hidden>
-        <button type="button" class="composer-btn" id="imageBtn">+</button>
-        <input type="text" id="userInput" placeholder="Сурооңузду жазыңыз..." autocomplete="off" enterkeyhint="send">
-        <button type="button" class="composer-btn" id="voiceBtn">M</button>
-        <button type="submit" class="composer-send" id="sendButton">^</button>
-      </form>
+
+      <div class="composer-wrap">
+        <div id="imagePreview" class="image-preview" hidden>
+          <img id="previewImage" alt="">
+          <button type="button" id="removeImageBtn" aria-label="Өчүрүү">✕</button>
+        </div>
+        <form id="chatForm" class="composer">
+          <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" hidden>
+          <button type="button" class="composer-btn" id="imageBtn" title="Сүрөт">+</button>
+          <input type="text" id="userInput" placeholder="Сурооңузду жазыңыз..." autocomplete="off" enterkeyhint="send">
+          <button type="button" class="mode-chip" id="btnMode" title="Режим">⚡ Тез</button>
+          <button type="button" class="composer-btn" id="voiceBtn" title="Үн">🎤</button>
+          <button type="submit" class="composer-send" id="sendButton">↑</button>
+        </form>
+      </div>
     </main>
   </div>
 
+  <div id="settingsModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Настройкалар</h3>
+        <button type="button" class="icon-round" id="btnCloseSettings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <span>Тил</span>
+          <div class="lang-row compact">
+            <button type="button" class="lang-btn active" data-lang="ky">KY</button>
+            <button type="button" class="lang-btn" data-lang="ru">RU</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Жооп режими</span>
+          <select id="settingMode">
+            <option value="fast">⚡ Тез</option>
+            <option value="pro">✦ Pro (терең)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span>Үн жооп</span>
+          <label class="switch"><input type="checkbox" id="settingVoiceReply"><span></span></label>
+        </div>
+        <div class="setting-row">
+          <span>Версия</span>
+          <span class="muted">KYRGYZ AI Web · 1.0</span>
+        </div>
+        <button type="button" class="btn-main" id="btnSettingsPro">KYRGYZ AI Pro ачуу</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="proModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>KYRGYZ AI Pro</h3>
+        <button type="button" class="icon-round" id="btnClosePro">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="pro-lead">Grok сыяктуу толук мүмкүнчүлүктөр</p>
+        <ul class="pro-list">
+          <li>Терен жооптор жана узун контекст</li>
+          <li>Сүрөт талдоо жана көп файл</li>
+          <li>Үн сүйлөшүү (кирүү / чыгуу)</li>
+          <li>Тарых булутта сакталат</li>
+          <li>Приоритеттик ылдамдык</li>
+        </ul>
+        <div class="pro-plans">
+          <button type="button" class="plan-card" data-plan="month">
+            <strong>Айлык</strong>
+            <span>299 сом / ай</span>
+          </button>
+          <button type="button" class="plan-card featured" data-plan="year">
+            <strong>Жылдык</strong>
+            <span>2490 сом / жыл</span>
+            <em>2 ай бекер</em>
+          </button>
+        </div>
+        <p class="pro-note" id="proNote">Төлөм кийинчерээк Stripe / банк аркылуу кошулат. Азыр UI даяр.</p>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=app6"></script>
+  <script src="script.js?v=app7"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
