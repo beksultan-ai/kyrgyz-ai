@@ -14,6 +14,8 @@ let selectedImage = null;
 let mediaRecorder = null;
 let recordedChunks = [];
 let isRecording = false;
+let replyMode = "fast";
+let voiceReplyEnabled = false;
 const MAX_HISTORY = 20;
 
 const LANGUAGE_NAMES = {
@@ -24,12 +26,15 @@ const LANGUAGE_NAMES = {
 
 function buildSystemInstruction() {
   const lang = LANGUAGE_NAMES[currentLang] || LANGUAGE_NAMES.ky;
+  const depth = replyMode === "pro"
+    ? "Give thorough, detailed professional answers."
+    : "Give clear, concise answers. Lead with the point.";
   return [
     "You are KYRGYZ AI (Кыргыз Ай) — flagship professional AI from Kyrgyzstan.",
     "Reply 100% ONLY in " + lang + ". Never mix languages.",
-    "Style: clear, direct, top-tier professional. Lead with the answer.",
+    "Style: clear, direct, top-tier professional. " + depth,
     "Greet only once per conversation. Do not invent facts.",
-    "Images: analyze carefully; no montage/edit yet."
+    "Images: analyze carefully what is in the photo; describe and answer the user question about it."
   ].join(" ");
 }
 
@@ -73,6 +78,20 @@ function openDrawer(open) {
   if (!d) return;
   d.classList.toggle("open", open);
   if (o) o.hidden = !open;
+}
+
+function openModal(id, open) {
+  const el = $(id);
+  if (!el) return;
+  el.hidden = !open;
+}
+
+function toggleReplyMode() {
+  replyMode = replyMode === "fast" ? "pro" : "fast";
+  const btn = $("btnMode");
+  if (btn) btn.textContent = replyMode === "fast" ? "⚡ Тез" : "✦ Pro";
+  const sel = $("settingMode");
+  if (sel) sel.value = replyMode;
 }
 
 function hideEmpty() {
@@ -173,7 +192,6 @@ function initializeSupabase() {
       }
     });
     supabaseClient.auth.onAuthStateChange((event, session) => {
-      console.log("auth event:", event);
       setTimeout(() => {
         if (!session && currentUser && currentUser.isGuest) return;
         applyUser(session && session.user);
@@ -193,9 +211,7 @@ function initializeSupabase() {
 }
 
 async function applyUser(user) {
-  if (!user && currentUser && currentUser.isGuest) {
-    return;
-  }
+  if (!user && currentUser && currentUser.isGuest) return;
   if (user) {
     currentUser = user;
     showAuth(false);
@@ -214,10 +230,7 @@ async function signInEmail() {
   if (!supabaseClient) return;
   const email = ($("authEmail") && $("authEmail").value || "").trim();
   const password = ($("authPassword") && $("authPassword").value) || "";
-  if (!email || !password) {
-    setAuthStatus("Email жана сырсөздү жазыңыз");
-    return;
-  }
+  if (!email || !password) { setAuthStatus("Email жана сырсөздү жазыңыз"); return; }
   setAuthStatus("Кирүү...");
   const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
   setAuthStatus(error ? error.message : "Ийгиликтүү");
@@ -227,14 +240,8 @@ async function signUpEmail() {
   if (!supabaseClient) return;
   const email = ($("authEmail") && $("authEmail").value || "").trim();
   const password = ($("authPassword") && $("authPassword").value) || "";
-  if (!email || !password) {
-    setAuthStatus("Email жана сырсөздү жазыңыз");
-    return;
-  }
-  if (password.length < 6) {
-    setAuthStatus("Сырсөз кеминде 6 белги");
-    return;
-  }
+  if (!email || !password) { setAuthStatus("Email жана сырсөздү жазыңыз"); return; }
+  if (password.length < 6) { setAuthStatus("Сырсөз кеминде 6 белги"); return; }
   setAuthStatus("Катталуу...");
   const { data, error } = await supabaseClient.auth.signUp({ email, password });
   if (error) setAuthStatus(error.message);
@@ -245,13 +252,9 @@ async function signUpEmail() {
 async function signInGoogle() {
   if (!supabaseClient) return;
   setAuthStatus("Google...");
-  const redirectTo = getRedirectUrl();
   const { error } = await supabaseClient.auth.signInWithOAuth({
     provider: "google",
-    options: {
-      redirectTo: redirectTo,
-      queryParams: { access_type: "offline", prompt: "select_account" }
-    }
+    options: { redirectTo: getRedirectUrl(), queryParams: { access_type: "offline", prompt: "select_account" } }
   });
   if (error) setAuthStatus(error.message);
 }
@@ -270,16 +273,10 @@ async function phoneSendCode() {
   if (!supabaseClient) return;
   let phone = ($("authPhone") && $("authPhone").value || "").trim().replace(/\s/g, "");
   if (!phone.startsWith("+")) phone = "+" + phone.replace(/^\+/, "");
-  if (phone.length < 10) {
-    setAuthStatus("Толук номер жазыңыз (+996...)");
-    return;
-  }
+  if (phone.length < 10) { setAuthStatus("Толук номер жазыңыз (+996...)"); return; }
   setAuthStatus("SMS жөнөтүлүүдө...");
   const { error } = await supabaseClient.auth.signInWithOtp({ phone });
-  if (error) {
-    setAuthStatus(error.message || "SMS иштебей жатат");
-    return;
-  }
+  if (error) { setAuthStatus(error.message || "SMS иштебей жатат"); return; }
   setAuthStatus("Код жөнөтүлдү");
   const otp = $("authOtp");
   const verify = $("btnPhoneVerify");
@@ -292,10 +289,7 @@ async function phoneVerify() {
   let phone = ($("authPhone") && $("authPhone").value || "").trim().replace(/\s/g, "");
   if (!phone.startsWith("+")) phone = "+" + phone;
   const token = ($("authOtp") && $("authOtp").value || "").trim();
-  if (!token) {
-    setAuthStatus("SMS кодду жазыңыз");
-    return;
-  }
+  if (!token) { setAuthStatus("SMS кодду жазыңыз"); return; }
   setAuthStatus("Текшерүү...");
   const { error } = await supabaseClient.auth.verifyOtp({ phone, token, type: "sms" });
   setAuthStatus(error ? error.message : "Ийгиликтүү");
@@ -303,17 +297,11 @@ async function phoneVerify() {
 
 async function signOut() {
   if (currentUser && currentUser.isGuest) {
-    currentUser = null;
-    clearChat();
-    openDrawer(false);
-    showAuth(true);
-    return;
+    currentUser = null; clearChat(); openDrawer(false); showAuth(true); return;
   }
   if (!supabaseClient) return;
   await supabaseClient.auth.signOut();
-  clearChat();
-  openDrawer(false);
-  showAuth(true);
+  clearChat(); openDrawer(false); showAuth(true);
 }
 
 async function loadConversations() {
@@ -321,49 +309,29 @@ async function loadConversations() {
   if (!list || !supabaseClient || !currentUser || currentUser.isGuest) return;
   list.innerHTML = "";
   try {
-    const { data, error } = await supabaseClient
-      .from("conversations")
-      .select("id,title,updated_at")
-      .eq("user_id", currentUser.id)
-      .order("updated_at", { ascending: false })
-      .limit(30);
+    const { data, error } = await supabaseClient.from("conversations").select("id,title,updated_at").eq("user_id", currentUser.id).order("updated_at", { ascending: false }).limit(30);
     if (error) throw error;
     (data || []).forEach((c) => {
       const b = document.createElement("button");
-      b.type = "button";
-      b.className = "conv-item";
-      b.textContent = c.title || "Сүйлөшүү";
-      b.onclick = () => openConversation(c.id);
-      list.appendChild(b);
+      b.type = "button"; b.className = "conv-item"; b.textContent = c.title || "Сүйлөшүү";
+      b.onclick = () => openConversation(c.id); list.appendChild(b);
     });
-    if (!data || !data.length) {
-      list.innerHTML = '<div class="conv-item" style="color:#8a8a8a">Сүйлөшүү жок</div>';
-    }
+    if (!data || !data.length) list.innerHTML = '<div class="conv-item" style="color:#8a8a8a">Сүйлөшүү жок</div>';
   } catch (e) {
     list.innerHTML = '<div class="conv-item" style="color:#8a8a8a">Тарых азырынча жок</div>';
   }
 }
 
-async function openConversation(id) {
-  currentConversationId = id;
-  openDrawer(false);
-}
+async function openConversation(id) { currentConversationId = id; openDrawer(false); }
 
 async function ensureConversation() {
   if (!supabaseClient || !currentUser || currentUser.isGuest) return null;
   if (currentConversationId) return currentConversationId;
   try {
-    const { data, error } = await supabaseClient
-      .from("conversations")
-      .insert({ user_id: currentUser.id, title: "Жаңы сүйлөшүү" })
-      .select("id")
-      .single();
+    const { data, error } = await supabaseClient.from("conversations").insert({ user_id: currentUser.id, title: "Жаңы сүйлөшүү" }).select("id").single();
     if (error) throw error;
-    currentConversationId = data.id;
-    return data.id;
-  } catch (e) {
-    return null;
-  }
+    currentConversationId = data.id; return data.id;
+  } catch (e) { return null; }
 }
 
 async function saveMessage(role, content) {
@@ -371,69 +339,43 @@ async function saveMessage(role, content) {
   try {
     const cid = await ensureConversation();
     if (!cid) return;
-    await supabaseClient.from("messages").insert({
-      conversation_id: cid,
-      user_id: currentUser.id,
-      role,
-      content
-    });
+    await supabaseClient.from("messages").insert({ conversation_id: cid, user_id: currentUser.id, role, content });
   } catch (e) {}
 }
 
 async function sendMessage(event) {
   if (event) event.preventDefault();
-  if (!currentUser) {
-    showAuth(true);
-    setAuthStatus("Алгач кириңиз");
-    return;
-  }
+  if (!currentUser) { showAuth(true); setAuthStatus("Алгач кириңиз"); return; }
   const input = $("userInput");
   const button = $("sendButton");
   if (!input || !button) return;
   let message = input.value.trim();
   if (!message && selectedImage) message = "Бул сүрөттү талдап бер";
   if (!message && !selectedImage) return;
-
   const imageToSend = selectedImage;
   if (imageToSend) addUserImage(message, imageToSend);
   else addMessage(message, "user");
-
   input.value = "";
   button.disabled = true;
   setStatus("Жооп жазылууда...");
-
   try {
     chatHistory.push({ role: "user", content: message + (imageToSend ? " [image]" : "") });
     if (chatHistory.length > MAX_HISTORY) chatHistory = chatHistory.slice(-MAX_HISTORY);
     await saveMessage("user", message);
-
     const systemText = buildSystemInstruction();
     const payload = {
-      message,
-      language: currentLang,
-      lang: currentLang,
-      system: systemText,
-      instructions: systemText,
-      system_instruction: systemText,
-      history: chatHistory.slice(0, -1),
-      professional: true,
-      company: "KYRGYZ AI",
-      temperature: 0.4,
-      style: "professional"
+      message, language: currentLang, lang: currentLang,
+      system: systemText, instructions: systemText, system_instruction: systemText,
+      history: chatHistory.slice(0, -1), professional: true, company: "KYRGYZ AI",
+      temperature: replyMode === "pro" ? 0.5 : 0.4, style: "professional", mode: replyMode
     };
     if (imageToSend) payload.image = imageToSend;
-
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
+    const response = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Server error");
     let reply = data.reply || data.response || data.text || data.message;
     if (!reply) throw new Error("Empty response");
     reply = polishReply(String(reply).trim());
-
     chatHistory.push({ role: "assistant", content: reply });
     addMessage(reply, "bot");
     await saveMessage("assistant", reply);
@@ -444,7 +386,7 @@ async function sendMessage(event) {
   } finally {
     button.disabled = false;
     clearImage();
-    input.focus();
+    if (input) { input.placeholder = "Сурооңузду жазыңыз..."; input.focus(); }
   }
 }
 
@@ -453,16 +395,8 @@ function clearImage() {
   const prev = $("imagePreview");
   const img = $("previewImage");
   const file = $("imageInput");
-  const btn = $("removeImageBtn");
-  if (img) {
-    img.removeAttribute("src");
-    img.src = "";
-  }
-  if (prev) {
-    prev.hidden = true;
-    prev.classList.remove("is-visible");
-  }
-  if (btn) btn.style.display = "";
+  if (img) { img.removeAttribute("src"); img.src = ""; }
+  if (prev) { prev.hidden = true; prev.classList.remove("is-visible"); }
   if (file) file.value = "";
 }
 
@@ -474,30 +408,21 @@ function onImageSelected(file) {
     const prev = $("imagePreview");
     const img = $("previewImage");
     if (img) img.src = selectedImage;
-    if (prev) {
-      prev.hidden = false;
-      prev.classList.add("is-visible");
-    }
+    if (prev) { prev.hidden = false; prev.classList.add("is-visible"); }
+    const input = $("userInput");
+    if (input) { input.focus(); input.placeholder = "Сүрөт жөнүндө сурооңузду жазыңыз..."; }
   };
   reader.readAsDataURL(file);
 }
 
 async function startVoice() {
-  if (isRecording && mediaRecorder) {
-    mediaRecorder.stop();
-    return;
-  }
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    setStatus("Микрофон колдоого алынбайт");
-    return;
-  }
+  if (isRecording && mediaRecorder) { mediaRecorder.stop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setStatus("Микрофон колдоого алынбайт"); return; }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     recordedChunks = [];
     mediaRecorder = new MediaRecorder(stream);
-    mediaRecorder.ondataavailable = (e) => {
-      if (e.data.size) recordedChunks.push(e.data);
-    };
+    mediaRecorder.ondataavailable = (e) => { if (e.data.size) recordedChunks.push(e.data); };
     mediaRecorder.onstop = async () => {
       isRecording = false;
       stream.getTracks().forEach((t) => t.stop());
@@ -510,20 +435,14 @@ async function startVoice() {
         const res = await fetch(TRANSCRIBE_URL, { method: "POST", body: fd });
         const data = await res.json();
         const text = data.text || data.transcript || "";
-        if (text && $("userInput")) {
-          $("userInput").value = text;
-          setStatus("");
-        } else setStatus("Үн таанылган жок");
-      } catch (e) {
-        setStatus("Үн катасы");
-      }
+        if (text && $("userInput")) { $("userInput").value = text; setStatus(""); }
+        else setStatus("Үн таанылган жок");
+      } catch (e) { setStatus("Үн катасы"); }
     };
     mediaRecorder.start();
     isRecording = true;
     setStatus("Жаздыруу... кайра басыңыз");
-  } catch (e) {
-    setStatus("Микрофон уруксаты керек");
-  }
+  } catch (e) { setStatus("Микрофон уруксаты керек"); }
 }
 
 function bindUI() {
@@ -538,10 +457,7 @@ function bindUI() {
   $("btnOpenDrawer") && $("btnOpenDrawer").addEventListener("click", () => openDrawer(true));
   $("btnCloseDrawer") && $("btnCloseDrawer").addEventListener("click", () => openDrawer(false));
   $("drawerOverlay") && $("drawerOverlay").addEventListener("click", () => openDrawer(false));
-  $("btnNewChat") && $("btnNewChat").addEventListener("click", () => {
-    clearChat();
-    openDrawer(false);
-  });
+  $("btnNewChat") && $("btnNewChat").addEventListener("click", () => { clearChat(); openDrawer(false); });
   $("chatForm") && $("chatForm").addEventListener("submit", sendMessage);
   $("imageBtn") && $("imageBtn").addEventListener("click", () => $("imageInput") && $("imageInput").click());
   $("imageInput") && $("imageInput").addEventListener("change", (e) => {
@@ -550,8 +466,30 @@ function bindUI() {
   });
   $("removeImageBtn") && $("removeImageBtn").addEventListener("click", clearImage);
   $("voiceBtn") && $("voiceBtn").addEventListener("click", startVoice);
-  $("btnVoiceHeader") && $("btnVoiceHeader").addEventListener("click", startVoice);
-
+  $("btnMode") && $("btnMode").addEventListener("click", toggleReplyMode);
+  $("btnOpenSettings") && $("btnOpenSettings").addEventListener("click", () => { openDrawer(false); openModal("settingsModal", true); });
+  $("btnOpenSettingsTop") && $("btnOpenSettingsTop").addEventListener("click", () => openModal("settingsModal", true));
+  $("btnCloseSettings") && $("btnCloseSettings").addEventListener("click", () => openModal("settingsModal", false));
+  $("btnOpenPro") && $("btnOpenPro").addEventListener("click", () => { openDrawer(false); openModal("proModal", true); });
+  $("btnSettingsPro") && $("btnSettingsPro").addEventListener("click", () => { openModal("settingsModal", false); openModal("proModal", true); });
+  $("btnClosePro") && $("btnClosePro").addEventListener("click", () => openModal("proModal", false));
+  $("settingMode") && $("settingMode").addEventListener("change", (e) => {
+    replyMode = e.target.value === "pro" ? "pro" : "fast";
+    const btn = $("btnMode");
+    if (btn) btn.textContent = replyMode === "fast" ? "⚡ Тез" : "✦ Pro";
+  });
+  $("settingVoiceReply") && $("settingVoiceReply").addEventListener("change", (e) => { voiceReplyEnabled = !!e.target.checked; });
+  document.querySelectorAll(".plan-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      const plan = card.getAttribute("data-plan");
+      const note = $("proNote");
+      if (note) note.textContent = "План тандалды: " + (plan === "year" ? "Жылдык 2490 сом" : "Айлык 299 сом") + ". Төлөм (Stripe) кийин кошулат.";
+    });
+  });
+  ["settingsModal", "proModal"].forEach((id) => {
+    const m = $(id);
+    if (m) m.addEventListener("click", (e) => { if (e.target === m) openModal(id, false); });
+  });
   document.querySelectorAll(".auth-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       document.querySelectorAll(".auth-tab").forEach((t) => t.classList.remove("active"));
@@ -561,12 +499,12 @@ function bindUI() {
       if ($("phoneAuth")) $("phoneAuth").hidden = name !== "phone";
     });
   });
-
   document.querySelectorAll(".lang-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
+      const lang = btn.getAttribute("data-lang") || "ky";
       document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      currentLang = btn.getAttribute("data-lang") || "ky";
+      document.querySelectorAll('.lang-btn[data-lang="' + lang + '"]').forEach((b) => b.classList.add("active"));
+      currentLang = lang;
       chatHistory = [];
     });
   });
