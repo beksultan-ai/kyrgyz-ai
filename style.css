@@ -145,20 +145,45 @@ html, body {
 }
 .message img { max-width: 100%; border-radius: 12px; margin-top: 8px; display: block; }
 .image-preview {
-  margin: 0 14px 8px; position: relative; display: none !important; max-width: 160px;
+  margin: 0 14px 10px;
+  position: relative;
+  display: none !important;
+  max-width: 120px;
+  border-radius: 14px;
+  overflow: visible;
 }
 .image-preview.is-visible {
-  display: inline-block !important;
+  display: block !important;
 }
-.image-preview img { width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block; }
+.image-preview img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  display: block;
+  background: var(--bg3);
+}
 #removeImageBtn {
   display: none !important;
-  position: absolute; top: -8px; right: -8px; width: 28px; height: 28px;
-  border-radius: 50%; border: 0; background: var(--danger); color: #fff; cursor: pointer;
-  z-index: 2;
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0;
+  background: #3a3a3a;
+  color: #fff;
+  cursor: pointer;
+  z-index: 5;
+  font-size: 14px;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(0,0,0,.4);
 }
 .image-preview.is-visible #removeImageBtn {
-  display: grid !important; place-items: center;
+  display: grid !important;
+  place-items: center;
 }
 .status-line { min-height: 18px; padding: 0 16px; font-size: 12px; color: var(--muted); }
 .composer {
