@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#0a0a0a">
+  <meta name="theme-color" content="#050814">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,12 +11,122 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
-  <title>KYRGYZ AI</title>
-  <meta name="description" content="Кыргызстанда жасалган алгачкы жасалма интеллект. Кыргыз Ай — профессионал AI чат.">
-  <link rel="stylesheet" href="style.css?v=app9">
+  <title>Кыргыз Ай — Кыргызстанда жасалган алгачкы жасалма интеллект | KYRGYZ AI</title>
+  <meta name="description" content="KYRGYZ AI — Кыргызстанда жасалган алгачкы жасалма интеллект. Кыргызча, орусча, англисче сүйлөгөн профессионал AI платформа.">
+  <meta name="keywords" content="кыргыз ай, KYRGYZ AI, жасалма интеллект кыргызстан, ai кыргызча">
+  <link rel="canonical" href="https://beksultan-ai.github.io/kyrgyz-ai/">
+  <meta property="og:title" content="KYRGYZ AI — Кыргызстанда жасалган алгачкы жасалма интеллект">
+  <meta property="og:description" content="Кыргызча сүйлөгөн AI. Чат, үн, сүрөт талдоо.">
+  <meta property="og:url" content="https://beksultan-ai.github.io/kyrgyz-ai/">
+  <meta name="google-site-verification" content="AxCGRgg25nhYal6yspsYbiUj15F0xoBvdQcZG8NlGKg">
+  <link rel="stylesheet" href="style.css?v=land1">
 </head>
 <body>
-  <div id="authScreen" class="auth-screen">
+  <div id="cinematicIntro" class="cinematic">
+    <div class="cine-rays"></div>
+    <div class="cine-glow"></div>
+    <div class="cine-center">
+      <div class="cine-mark">K</div>
+      <div class="cine-title">KYRGYZ AI</div>
+      <div class="cine-sub">Кыргызстан · Дүйнө</div>
+    </div>
+    <button type="button" class="cine-skip" id="btnSkipIntro">Өткөрүп жиберүү</button>
+  </div>
+
+  <div id="landing" class="landing" hidden>
+    <div class="land-bg">
+      <div class="land-mountains"></div>
+      <div class="land-mist"></div>
+      <div class="land-stars"></div>
+    </div>
+
+    <header class="land-nav">
+      <div class="land-brand"><span class="land-k">K</span> KYRGYZ AI</div>
+      <nav class="land-links">
+        <a href="#features">Мүмкүнчүлүктөр</a>
+        <a href="#history">Тарых</a>
+        <a href="#vision">Келечек</a>
+      </nav>
+      <button type="button" class="land-nav-cta" id="btnNavChat">Чат</button>
+    </header>
+
+    <section class="hero">
+      <div class="hero-badge">Кыргызстанда жасалган · 2026</div>
+      <h1>Кыргыз Ай</h1>
+      <p class="hero-lead">Кыргызстанда жасалган алгачкы жасалма интеллект.<br>Тоолордой бекем. Асмандай ачык. Дүйнөгө ачык.</p>
+      <div class="hero-actions">
+        <button type="button" class="btn-glass primary" id="btnOpenChat">Чатты ачуу</button>
+        <a href="#features" class="btn-glass">Мүмкүнчүлүктөр</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat glass-card"><strong>3</strong><span>тил</span></div>
+        <div class="stat glass-card"><strong>AI</strong><span>чат · үн · сүрөт</span></div>
+        <div class="stat glass-card"><strong>KG</strong><span>туулган жер</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-kicker">ПЛАТФОРМА</div>
+      <h2>Мүмкүнчүлүктөр</h2>
+      <div class="feat-grid">
+        <article class="glass-card feat">
+          <div class="feat-icon">💬</div>
+          <h3>Акылдуу чат</h3>
+          <p>Кыргызча, орусча, англисче — так, профессионал жооптор.</p>
+        </article>
+        <article class="glass-card feat">
+          <div class="feat-icon">🎤</div>
+          <h3>Үн менен</h3>
+          <p>Сүйлөп сура, үнүңдү текстке айландыр.</p>
+        </article>
+        <article class="glass-card feat">
+          <div class="feat-icon">🖼️</div>
+          <h3>Сүрөт талдоо</h3>
+          <p>Сүрөт жөнөт — эмне бар экенин түшүндүрөт.</p>
+        </article>
+        <article class="glass-card feat">
+          <div class="feat-icon">🔒</div>
+          <h3>Аккаунт</h3>
+          <p>Email, телефон, Google — тарыхың сакталат.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section history-sec" id="history">
+      <div class="section-kicker">ТАРЫХ & ЖЕР</div>
+      <h2>Тоолордон — интеллектке</h2>
+      <div class="history-grid">
+        <div class="glass-card history-card">
+          <h3>Жер жана эл</h3>
+          <p>Тянь-Шань тоолору, Ысык-Көл, жашыл жайлоолор — Кыргызстандын кооздугу дүйнөгө белгилүү. Биз ушул жерде төрөлгөн идеяны технологияга айландырдык.</p>
+        </div>
+        <div class="glass-card history-card">
+          <h3>Манас жана акыл</h3>
+          <p>Манас эпосу — элдин эс тутуму, баатырдык жана акыл. KYRGYZ AI ошол рух менен: өз тилибизде, өз маданиятыбызда ой жүгүрткөн система.</p>
+        </div>
+        <div class="glass-card history-card">
+          <h3>2026 · Башталыш</h3>
+          <p>Кыргызстанда жасалган алгачкы жасалма интеллект платформасы. Максат — жергиликтүү тилде күчтүү AI жана дүйнөлүк деңгээлдеги продукт.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section vision-sec" id="vision">
+      <div class="glass-card vision-card">
+        <div class="section-kicker">КЕЛЕЧЕК</div>
+        <h2>Бирге келечекке</h2>
+        <p>Бизнесмен, студент, инженер — ар ким KYRGYZ AI менен иштей алат. Биз Кыргызстанды AI картасына чыгарабыз.</p>
+        <button type="button" class="btn-glass primary" id="btnOpenChat2">Азыр баштоо</button>
+      </div>
+    </section>
+
+    <footer class="land-footer">
+      <div class="land-brand"><span class="land-k">K</span> KYRGYZ AI</div>
+      <p>© 2026 KYRGYZ AI · Built in Kyrgyzstan · Designed for the World</p>
+    </footer>
+  </div>
+
+  <div id="authScreen" class="auth-screen" hidden>
     <div class="auth-inner">
       <div class="auth-logo">
         <div class="auth-mark">K</div>
@@ -47,6 +157,7 @@
       <button type="button" class="btn-oauth" id="btnApple"><span class="oauth-icon">A</span> Apple менен кирүү</button>
       <p id="authStatus" class="auth-status"></p>
       <p class="auth-footer">Кирүү менен KYRGYZ AI шарттарына макул болосуз</p>
+      <button type="button" class="btn-ghost" id="btnBackLanding" style="margin-top:12px">← Башкы бет</button>
     </div>
   </div>
 
@@ -136,7 +247,7 @@
         </div>
         <div class="setting-row">
           <span>Версия</span>
-          <span class="muted">KYRGYZ AI Web · 1.0</span>
+          <span class="muted">KYRGYZ AI Web · 1.1</span>
         </div>
         <button type="button" class="btn-main" id="btnSettingsPro">KYRGYZ AI Pro ачуу</button>
       </div>
@@ -175,7 +286,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=app9"></script>
+  <script src="script.js?v=land1"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
