@@ -438,12 +438,12 @@ async function sendMessage(event) {
     addMessage(reply, "bot");
     await saveMessage("assistant", reply);
     setStatus("");
-    if (imageToSend) clearImage();
   } catch (err) {
     console.error(err);
     setStatus("Ката: " + (err.message || "байланыш"));
   } finally {
     button.disabled = false;
+    clearImage();
     input.focus();
   }
 }
@@ -453,8 +453,16 @@ function clearImage() {
   const prev = $("imagePreview");
   const img = $("previewImage");
   const file = $("imageInput");
-  if (prev) prev.hidden = true;
-  if (img) img.src = "";
+  const btn = $("removeImageBtn");
+  if (img) {
+    img.removeAttribute("src");
+    img.src = "";
+  }
+  if (prev) {
+    prev.hidden = true;
+    prev.classList.remove("is-visible");
+  }
+  if (btn) btn.style.display = "";
   if (file) file.value = "";
 }
 
@@ -466,7 +474,10 @@ function onImageSelected(file) {
     const prev = $("imagePreview");
     const img = $("previewImage");
     if (img) img.src = selectedImage;
-    if (prev) prev.hidden = false;
+    if (prev) {
+      prev.hidden = false;
+      prev.classList.add("is-visible");
+    }
   };
   reader.readAsDataURL(file);
 }
@@ -563,5 +574,6 @@ function bindUI() {
 
 document.addEventListener("DOMContentLoaded", () => {
   bindUI();
+  clearImage();
   initializeSupabase();
 });
