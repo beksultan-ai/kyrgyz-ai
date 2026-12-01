@@ -356,6 +356,8 @@ async function sendMessage(event) {
   if (imageToSend) addUserImage(message, imageToSend);
   else addMessage(message, "user");
   input.value = "";
+  // Сүрөт превьюсун дароо өчүр (жөнөтүлгөндөн кийин)
+  clearImage();
   button.disabled = true;
   setStatus("Жооп жазылууда...");
   try {
@@ -395,9 +397,18 @@ function clearImage() {
   const prev = $("imagePreview");
   const img = $("previewImage");
   const file = $("imageInput");
-  if (img) { img.removeAttribute("src"); img.src = ""; }
-  if (prev) { prev.hidden = true; prev.classList.remove("is-visible"); }
+  if (img) {
+    img.removeAttribute("src");
+    img.src = "";
+    img.style.display = "none";
+  }
+  if (prev) {
+    prev.hidden = true;
+    prev.classList.remove("is-visible");
+    prev.style.display = "none";
+  }
   if (file) file.value = "";
+  if (prev && prev.classList) prev.classList.remove("is-visible");
 }
 
 function onImageSelected(file) {
@@ -407,8 +418,12 @@ function onImageSelected(file) {
     selectedImage = reader.result;
     const prev = $("imagePreview");
     const img = $("previewImage");
-    if (img) img.src = selectedImage;
-    if (prev) { prev.hidden = false; prev.classList.add("is-visible"); }
+    if (img) { img.src = selectedImage; img.style.display = "block"; }
+    if (prev) {
+      prev.hidden = false;
+      prev.style.display = "";
+      prev.classList.add("is-visible");
+    }
     const input = $("userInput");
     if (input) { input.focus(); input.placeholder = "Сүрөт жөнүндө сурооңузду жазыңыз..."; }
   };
