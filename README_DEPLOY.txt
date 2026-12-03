@@ -1,0 +1,1 @@
+Upload index.html style.css script.js from kyrgyz-ai-fx1-deploy.zip to replace GitHub Pages files. Hard refresh after deploy.
