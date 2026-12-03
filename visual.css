@@ -1,42 +1,12 @@
-/* Brand visuals */
-.visual {
-  margin: 0;
-  border-radius: 22px;
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,.12);
-  box-shadow: 0 24px 60px rgba(0,0,0,.5), 0 0 40px rgba(139,92,246,.12);
-  position: relative;
-}
-.visual-placeholder {
-  width: 100%;
-  height: 220px;
-  position: relative;
-}
-.visual-placeholder.sat {
-  background:
-    radial-gradient(ellipse 70% 50% at 35% 45%, rgba(56,189,248,.4), transparent 55%),
-    radial-gradient(ellipse 45% 35% at 72% 55%, rgba(52,211,153,.25), transparent 50%),
-    radial-gradient(circle at 15% 18%, rgba(255,255,255,.2) 0 1.2px, transparent 2px),
-    radial-gradient(circle at 55% 28%, rgba(255,255,255,.15) 0 1px, transparent 2px),
-    radial-gradient(circle at 85% 42%, rgba(255,255,255,.12) 0 1px, transparent 2px),
-    radial-gradient(circle at 40% 70%, rgba(255,255,255,.1) 0 1px, transparent 2px),
-    linear-gradient(165deg, #061018 0%, #0a1a2c 35%, #050510 100%);
-}
-.visual-placeholder.office {
-  background:
-    linear-gradient(180deg, transparent 35%, rgba(0,0,0,.55) 100%),
-    linear-gradient(105deg, rgba(139,92,246,.2) 0%, transparent 45%),
-    repeating-linear-gradient(90deg, transparent, transparent 32px, rgba(167,139,250,.06) 32px, rgba(167,139,250,.06) 33px),
-    repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,255,255,.04) 40px, rgba(255,255,255,.04) 41px),
-    linear-gradient(155deg, #1a1035 0%, #0c0c18 50%, #0e1a2e 100%);
-}
-.visual figcaption {
-  padding: 12px 16px;
-  font-size: 12px;
-  color: #a1a1b5;
-  background: rgba(0,0,0,.55);
-  border-top: 1px solid rgba(255,255,255,.06);
-}
-@media (min-width: 760px) {
-  .visual-placeholder { height: 280px; }
+/* visual photos + clean look v7 */
+.visual{margin:0;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 60px rgba(0,0,0,.5);background:#05050f}
+.visual-placeholder{width:100%;height:220px;position:relative;background:#0a0a14;transition:opacity .4s ease}
+.visual-placeholder.sat{background:radial-gradient(ellipse at 30% 40%,#1e3a5f,#050514 70%),linear-gradient(#0a1628,#05050f)}
+.visual-placeholder.office{background:linear-gradient(160deg,#1a1030,#0a0a14 50%,#0e1a2e)}
+.visual-placeholder.has-photo{background-color:#05050f !important}
+.visual-placeholder.has-photo::after{display:none}
+.visual img.visual-img{display:block;width:100%;height:220px;object-fit:cover}
+.visual figcaption{padding:12px 16px;font-size:12px;color:#a1a1b5;background:rgba(0,0,0,.55);border-top:1px solid rgba(255,255,255,.06)}
+@media(min-width:760px){
+  .visual-placeholder,.visual img.visual-img{height:280px}
 }
