@@ -1,7 +1,8 @@
-/* KYRGYZ AI — Google/Apple OAuth fix (PKCE callback + enter chat) */
+/* KYRGYZ AI — Google OAuth (implicit + PKCE fallback) */
 (function () {
   var SB_URL = "https://akxeexfeqsqvgpbkryrh.supabase.co";
   var SB_KEY = "sb_publishable_WKsyjfWzaC6D6RgwuPUnEw_9qOhI12b";
+  var HANDLED = false;
 
   function $(id) { return document.getElementById(id); }
   function setAuthStatus(msg) {
@@ -11,119 +12,163 @@
   function redirectUrl() {
     return "https://beksultan-ai.github.io/kyrgyz-ai/";
   }
-  function getClient() {
+
+  function makeClient(flow) {
+    if (!window.supabase) return null;
     try {
-      if (window.supabaseClient) return window.supabaseClient;
-      if (typeof supabaseClient !== "undefined" && supabaseClient) return supabaseClient;
-      if (window.supabase) {
-        window.supabaseClient = window.supabase.createClient(SB_URL, SB_KEY, {
-          auth: {
-            detectSessionInUrl: true,
-            persistSession: true,
-            autoRefreshToken: true,
-            flowType: "pkce",
-            storage: window.localStorage
-          }
-        });
-        return window.supabaseClient;
-      }
-    } catch (e) { console.error(e); }
-    return null;
+      return window.supabase.createClient(SB_URL, SB_KEY, {
+        auth: {
+          detectSessionInUrl: true,
+          persistSession: true,
+          autoRefreshToken: true,
+          flowType: flow || "implicit",
+          storage: window.localStorage,
+          storageKey: "kyrgyz-ai-auth"
+        }
+      });
+    } catch (e) {
+      console.error(e);
+      return null;
+    }
+  }
+
+  function getClient() {
+    if (window.__kgOAuthClient) return window.__kgOAuthClient;
+    var c = null;
+    try {
+      if (window.supabaseClient) c = window.supabaseClient;
+    } catch (e) {}
+    if (!c) c = makeClient("implicit");
+    window.__kgOAuthClient = c;
+    window.supabaseClient = c;
+    return c;
   }
 
   function showApp() {
-    var land = $("landing");
-    var auth = $("authScreen");
+    ["cinematicIntro", "landing", "authScreen"].forEach(function (id) {
+      var el = $(id);
+      if (el) { el.hidden = true; el.style.display = "none"; }
+    });
     var app = $("appShell");
-    var cine = $("cinematicIntro");
-    if (cine) { cine.hidden = true; cine.style.display = "none"; }
-    if (land) land.hidden = true;
-    if (auth) { auth.hidden = true; auth.style.display = "none"; }
     if (app) { app.hidden = false; app.style.display = "flex"; }
     document.body.classList.remove("mode-landing");
     document.body.classList.add("mode-app");
   }
 
   function saveAndEnter(user) {
-    var nick = user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name);
+    if (!user) return;
+    HANDLED = true;
+    window.__kgOAuthHandled = true;
+    var meta = user.user_metadata || {};
+    var nick = meta.full_name || meta.name || meta.user_name || "";
     var email = user.email || "";
+    if (!nick && email) nick = email.split("@")[0];
+    if (!nick) nick = "Колдонуучу";
     var profile = {
-      id: user.id || ("google_" + (email || Date.now())),
+      id: user.id || ("g_" + Date.now()),
       email: email,
       phone: user.phone || "",
-      nick: nick || (email ? email.split("@")[0] : "Google"),
-      nickname: nick || (email ? email.split("@")[0] : "Google"),
+      nick: nick,
+      nickname: nick,
       isGuest: false,
-      provider: "google"
+      provider: (user.app_metadata && user.app_metadata.provider) || "google"
     };
     try {
       localStorage.setItem("kyrgyz_ai_profile", JSON.stringify(profile));
-      if (typeof currentUser !== "undefined") currentUser = profile;
       window.currentUser = profile;
+      if (typeof currentUser !== "undefined") currentUser = profile;
     } catch (e) {}
     showApp();
     var chip = $("userChip");
     if (chip) chip.textContent = profile.nick;
-    setAuthStatus("");
+    setAuthStatus("Кош келиңиз, " + profile.nick);
     try { window.history.replaceState({}, document.title, redirectUrl()); } catch (e) {}
-    try {
-      if (window.KYRGYZ_CHAT_STORE && window.KYRGYZ_CHAT_STORE.restore) window.KYRGYZ_CHAT_STORE.restore();
-    } catch (e) {}
   }
 
-  async function handleCallback() {
+  function parseHashTokens() {
+    var hash = window.location.hash || "";
+    if (hash.charAt(0) === "#") hash = hash.slice(1);
+    if (!hash) return null;
+    var params = {};
+    hash.split("&").forEach(function (part) {
+      var i = part.indexOf("=");
+      if (i > 0) params[decodeURIComponent(part.slice(0, i))] = decodeURIComponent(part.slice(i + 1));
+    });
+    if (params.access_token) return params;
+    return null;
+  }
+
+  async function handleReturn() {
+    if (HANDLED || window.__kgOAuthHandled) return true;
     var url = new URL(window.location.href);
     var code = url.searchParams.get("code");
     var err = url.searchParams.get("error_description") || url.searchParams.get("error");
-    if (err) { setAuthStatus(String(err)); return false; }
-    if (!code) return false;
+    var tokens = parseHashTokens();
 
+    if (err) { setAuthStatus(String(err)); return false; }
+    if (!code && !tokens) return false;
+
+    HANDLED = true;
+    window.__kgOAuthHandled = true;
     setAuthStatus("Google ырастоо...");
+    try { window.history.replaceState({}, document.title, redirectUrl()); } catch (e) {}
+
     var c = getClient();
-    if (!c) { setAuthStatus("Supabase жүктөлгөн жок. Баракты жаңыртыңыз."); return false; }
+    if (!c) { setAuthStatus("Күтүңүз..."); return false; }
+
+    if (tokens && tokens.access_token) {
+      try {
+        var setRes = await c.auth.setSession({
+          access_token: tokens.access_token,
+          refresh_token: tokens.refresh_token || ""
+        });
+        if (!setRes.error) {
+          var u = setRes.data && setRes.data.user;
+          if (!u && setRes.data && setRes.data.session) u = setRes.data.session.user;
+          if (u) { saveAndEnter(u); return true; }
+        }
+      } catch (e) { console.error(e); }
+    }
 
     try {
       var sess = await c.auth.getSession();
       if (sess && sess.data && sess.data.session && sess.data.session.user) {
         saveAndEnter(sess.data.session.user);
-        setAuthStatus("Ийгиликтүү");
         return true;
       }
-    } catch (e) { console.warn(e); }
+    } catch (e) {}
 
-    try {
-      var res = await c.auth.exchangeCodeForSession(code);
-      if (res.error) {
-        console.error(res.error);
-        var msg = res.error.message || "OAuth катасы";
-        if (/exchange|verifier|code/i.test(msg)) {
-          setAuthStatus("Google код катасы. Кайра «Google менен кирүү» басыңыз.");
-        } else setAuthStatus(msg);
-        return false;
+    if (code) {
+      try {
+        var res = await c.auth.exchangeCodeForSession(code);
+        if (!res.error) {
+          var user = (res.data && res.data.user) ||
+            (res.data && res.data.session && res.data.session.user);
+          if (user) { saveAndEnter(user); return true; }
+        } else {
+          console.warn("PKCE:", res.error.message);
+          setAuthStatus("Google сессиясы ачылган жок. «Google» баскычын КАЙРА басыңыз.");
+        }
+      } catch (e) {
+        setAuthStatus("Google катасы. Телефон менен кириңиз.");
       }
-      var user = (res.data && res.data.user) || (res.data && res.data.session && res.data.session.user);
-      if (user) {
-        saveAndEnter(user);
-        setAuthStatus("Ийгиликтүү");
-        return true;
-      }
-    } catch (e) {
-      console.error(e);
-      setAuthStatus("Google кирүү бүткөн жок. Кайра аракет кылыңыз.");
     }
     return false;
   }
 
-  async function google() {
+  async function startGoogle() {
     setAuthStatus("Google ачылууда...");
-    var c = getClient();
+    var c = makeClient("implicit");
+    if (!c) c = getClient();
     if (!c) { setAuthStatus("Сервер жок. Телефон менен кириңиз."); return; }
+    window.__kgOAuthClient = c;
+    window.supabaseClient = c;
     try {
       var res = await c.auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo: redirectUrl(),
-          queryParams: { access_type: "offline", prompt: "select_account" }
+          queryParams: { prompt: "select_account" }
         }
       });
       if (res.error) setAuthStatus(res.error.message || "Google катасы");
@@ -132,10 +177,10 @@
     }
   }
 
-  async function apple() {
+  async function startApple() {
     setAuthStatus("Apple ачылууда...");
     var c = getClient();
-    if (!c) { setAuthStatus("Сервер жок. Телефон менен кириңиз."); return; }
+    if (!c) { setAuthStatus("Сервер жок."); return; }
     try {
       var res = await c.auth.signInWithOAuth({
         provider: "apple",
@@ -143,45 +188,63 @@
       });
       if (res.error) setAuthStatus(res.error.message || "Apple жөндөлгөн жок.");
     } catch (e) {
-      setAuthStatus("Apple иштебейт. Телефон менен кириңиз.");
+      setAuthStatus("Apple иштебейт.");
     }
   }
 
-  function bindButtons() {
+  function bind() {
     var g = $("btnGoogle");
-    if (g && !g._oauthFix) {
-      g._oauthFix = true;
+    if (g && !g._kgOAuth) {
+      g._kgOAuth = true;
       g.addEventListener("click", function (e) {
-        e.preventDefault(); e.stopPropagation(); google();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        startGoogle();
       }, true);
     }
     var a = $("btnApple");
-    if (a && !a._oauthFix) {
-      a._oauthFix = true;
+    if (a && !a._kgOAuth) {
+      a._kgOAuth = true;
       a.addEventListener("click", function (e) {
-        e.preventDefault(); e.stopPropagation(); apple();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        startApple();
       }, true);
     }
   }
 
-  async function init() {
-    bindButtons();
-    var hasCode = false;
-    try { hasCode = !!(new URL(window.location.href).searchParams.get("code")); } catch (e) {}
-    if (hasCode) {
+  window.__kgOAuthHandle = handleReturn;
+
+  async function boot() {
+    bind();
+    var hasReturn = false;
+    try {
+      var u = new URL(window.location.href);
+      hasReturn = !!(u.searchParams.get("code") || (window.location.hash && window.location.hash.indexOf("access_token") >= 0));
+    } catch (e) {}
+    if (hasReturn) {
       var cine = $("cinematicIntro");
       if (cine) { cine.hidden = true; cine.style.display = "none"; }
-      await handleCallback();
+      var tries = 0;
+      (function waitSb() {
+        tries++;
+        if (window.supabase || window.supabaseClient) handleReturn();
+        else if (tries < 40) setTimeout(waitSb, 100);
+        else setAuthStatus("Жүктөө жай. Баракты жаңыртыңыз.");
+      })();
     }
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
-  setTimeout(bindButtons, 400);
-  setTimeout(bindButtons, 1200);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+  setTimeout(bind, 500);
+  setTimeout(bind, 1500);
   setTimeout(function () {
     try {
-      if (new URL(window.location.href).searchParams.get("code")) handleCallback();
+      if (new URL(window.location.href).searchParams.get("code") ||
+          (window.location.hash && window.location.hash.indexOf("access_token") >= 0)) {
+        handleReturn();
+      }
     } catch (e) {}
-  }, 1500);
+  }, 2000);
 })();
