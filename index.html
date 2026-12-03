@@ -12,15 +12,16 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
   <title>KYRGYZ AI — First AI built in Kyrgyzstan</title>
-  <meta name="description" content="KYRGYZ AI — first artificial intelligence built in Kyrgyzstan. Chat, voice, images. Founder: Beksultan Kylychbekov.">
+  <meta name="description" content="KYRGYZ AI — first artificial intelligence built in Kyrgyzstan. Founder: Beksultan Kylychbekov.">
   <link rel="canonical" href="https://beksultan-ai.github.io/kyrgyz-ai/">
   <meta property="og:title" content="KYRGYZ AI — First AI built in Kyrgyzstan">
-  <meta property="og:description" content="Professional AI platform. Chat, voice, image. Built in Kyrgyzstan.">
+  <meta property="og:description" content="Professional AI platform. Built in Kyrgyzstan.">
   <meta property="og:url" content="https://beksultan-ai.github.io/kyrgyz-ai/">
   <meta name="google-site-verification" content="AxCGRgg25nhYal6yspsYbiUj15F0xoBvdQcZG8NlGKg">
-  <link rel="stylesheet" href="style.css?v=lang10">
-  <link rel="stylesheet" href="fx.css?v=lang10">
-  <link rel="stylesheet" href="visual.css?v=lang10">
+  <link rel="stylesheet" href="style.css?v=fx5">
+  <link rel="stylesheet" href="fx.css?v=fx5">
+  <link rel="stylesheet" href="visual.css?v=fx5">
+  <link rel="stylesheet" href="icons-stats.css?v=fx5">
   <style>
     .lang-select{appearance:none;-webkit-appearance:none;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#e8e8f0;border-radius:999px;padding:8px 28px 8px 12px;font-size:12px;font-weight:600;cursor:pointer;max-width:150px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23a1a1b5' d='M3 4.5L6 8l3-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
     .lang-select:focus{outline:none;border-color:rgba(167,139,250,.5)}
@@ -34,6 +35,7 @@
   </style>
 </head>
 <body>
+  <div id="welcomeToast" class="welcome-toast" role="status"></div>
   <div id="cinematicIntro" class="cinematic">
     <div class="cine-rays"></div><div class="cine-glow"></div>
     <div class="cine-center"><div class="cine-mark">K</div><div class="cine-title">KYRGYZ AI</div><div class="cine-sub">Intelligence for the World</div></div>
@@ -75,13 +77,27 @@
         <p data-i18n="product_lead">Бир жолу кирип — күнүмдүк иш, окуу жана бизнес суроолорун ушул жерде чечесиз.</p>
       </div>
       <div class="cards-3">
-        <article class="card glow"><div class="ico">💬</div><h3 data-i18n="f1t">Акылдуу чат</h3><p data-i18n="f1d">Так жооп, профессионал тон, узун контекст.</p></article>
-        <article class="card"><div class="ico">🎤</div><h3 data-i18n="f2t">Үн</h3><p data-i18n="f2d">Сүйлөп сура — текстке жана жоопко.</p></article>
-        <article class="card"><div class="ico">🖼️</div><h3 data-i18n="f3t">Сүрөт</h3><p data-i18n="f3d">Сүрөт жөнөт — талдайт жана жооп берет.</p></article>
-        <article class="card"><div class="ico">👤</div><h3 data-i18n="f4t">Аккаунт</h3><p data-i18n="f4d">Email, телефон, Google, мейман.</p></article>
-        <article class="card"><div class="ico">⚡</div><h3 data-i18n="f5t">Pro</h3><p data-i18n="f5d">Терең жооп, приоритет, тарых.</p></article>
-        <article class="card"><div class="ico">🌐</div><h3 data-i18n="f6t">10 тил</h3><p data-i18n="f6d">KG · RU · EN жана башкалар — бир баскыч менен.</p></article>
+        <article class="card glow" data-ico="chat"><div class="ico" aria-hidden="true"></div><h3 data-i18n="f1t">Акылдуу чат</h3><p data-i18n="f1d">Так жооп, профессионал тон, узун контекст.</p></article>
+        <article class="card" data-ico="voice"><div class="ico" aria-hidden="true"></div><h3 data-i18n="f2t">Үн</h3><p data-i18n="f2d">Сүйлөп сура — текстке жана жоопко.</p></article>
+        <article class="card" data-ico="image"><div class="ico" aria-hidden="true"></div><h3 data-i18n="f3t">Сүрөт</h3><p data-i18n="f3d">Сүрөт жөнөт — талдайт жана жооп берет.</p></article>
+        <article class="card" data-ico="user"><div class="ico" aria-hidden="true"></div><h3 data-i18n="f4t">Аккаунт</h3><p data-i18n="f4d">Email, телефон, Google, мейман.</p></article>
+        <article class="card" data-ico="pro"><div class="ico" aria-hidden="true"></div><h3 data-i18n="f5t">Pro</h3><p data-i18n="f5d">Терең жооп, приоритет, тарых.</p></article>
+        <article class="card" data-ico="lang"><div class="ico" aria-hidden="true"></div><h3 data-i18n="f6t">10 тил</h3><p data-i18n="f6d">KG · RU · EN жана башкалар — бир баскыч менен.</p></article>
       </div>
+    </section>
+    <section class="block" id="stats">
+      <div class="block-head">
+        <span class="tag">Статистика</span>
+        <h2>Платформа өсүп жатат</h2>
+        <p>Колдонуучулар жана суроолор — реалдуу убакытта жаңыланат.</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="num" id="statTotal">—</div><div class="lbl">Кирүүлөр</div></div>
+        <div class="stat-card"><div class="num" id="statChats">—</div><div class="lbl">Сүйлөшүүлөр</div></div>
+        <div class="stat-card"><div class="num" id="statLangs">10</div><div class="lbl">Тилдер</div></div>
+        <div class="stat-card"><div class="num" id="statGeo">—</div><div class="lbl">Өлкөлөр</div></div>
+      </div>
+      <div class="chart-bars" id="statBars" aria-label="Weekly activity"></div>
     </section>
     <section class="block visual-block">
       <div class="block-head">
@@ -189,8 +205,8 @@
           <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" hidden>
           <button type="button" class="composer-btn" id="imageBtn" title="Сүрөт">+</button>
           <input type="text" id="userInput" placeholder="Сурооңузду жазыңыз..." autocomplete="off" enterkeyhint="send">
-          <button type="button" class="mode-chip" id="btnMode" title="Режим">⚡ Тез</button>
-          <button type="button" class="composer-btn" id="voiceBtn" title="Үн">🎤</button>
+          <button type="button" class="mode-chip" id="btnMode" title="Режим">Тез</button>
+          <button type="button" class="composer-btn" id="voiceBtn" title="Үн"></button>
           <button type="submit" class="composer-send" id="sendButton">↑</button>
         </form>
       </div>
@@ -201,9 +217,9 @@
       <div class="modal-head"><h3>Настройкалар</h3><button type="button" class="icon-round" id="btnCloseSettings">✕</button></div>
       <div class="modal-body">
         <div class="setting-row"><span>Тил</span><select class="lang-select" id="langSelectSettings" aria-label="Language"></select></div>
-        <div class="setting-row"><span>Жооп режими</span><select id="settingMode"><option value="fast">⚡ Тез</option><option value="pro">✦ Pro (терең)</option></select></div>
+        <div class="setting-row"><span>Жооп режими</span><select id="settingMode"><option value="fast">Тез</option><option value="pro">Pro</option></select></div>
         <div class="setting-row"><span>Үн жооп</span><label class="switch"><input type="checkbox" id="settingVoiceReply"><span></span></label></div>
-        <div class="setting-row"><span>Версия</span><span class="muted">KYRGYZ AI Web · 1.3</span></div>
+        <div class="setting-row"><span>Версия</span><span class="muted">KYRGYZ AI Web · 1.4</span></div>
         <button type="button" class="btn-main" id="btnSettingsPro">KYRGYZ AI Pro ачуу</button>
       </div>
     </div>
@@ -213,19 +229,23 @@
       <div class="modal-head"><h3>KYRGYZ AI Pro</h3><button type="button" class="icon-round" id="btnClosePro">✕</button></div>
       <div class="modal-body">
         <p class="pro-lead">Grok сыяктуу толук мүмкүнчүлүктөр</p>
-        <ul class="pro-list"><li>Терен жооптор жана узун контекст</li><li>Сүрөт талдоо жана көп файл</li><li>Үн сүйлөшүү</li><li>Тарых булутта</li><li>Приоритеттик ылдамдык</li></ul>
+        <ul class="pro-list"><li>Терен жооптор</li><li>Сүрөт талдоо</li><li>Үн сүйлөшүү</li><li>Тарых булутта</li><li>Приоритет</li></ul>
         <div class="pro-plans">
           <button type="button" class="plan-card" data-plan="month"><strong>Айлык</strong><span>299 сом / ай</span></button>
           <button type="button" class="plan-card featured" data-plan="year"><strong>Жылдык</strong><span>2490 сом / жыл</span><em>2 ай бекер</em></button>
         </div>
-        <p class="pro-note" id="proNote">Төлөм кийинчерээк кошулат. Азыр UI даяр.</p>
+        <p class="pro-note" id="proNote">Төлөм кийинчерээк кошулат.</p>
       </div>
     </div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="i18n.js?v=lang10"></script>
-  <script src="script.js?v=lang10"></script>
-  <script src="lang-bridge.js?v=lang10"></script>
+  <script src="i18n.js?v=fx5"></script>
+  <script src="script.js?v=fx5"></script>
+  <script src="lang-bridge.js?v=fx5"></script>
+  <script src="fix-ui.js?v=fx5"></script>
+  <script src="stats.js?v=fx5"></script>
+  <script src="photo-sat.js?v=fx5"></script>
+  <script src="photo-off.js?v=fx5"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
