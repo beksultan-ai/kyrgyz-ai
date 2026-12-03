@@ -102,7 +102,7 @@
   window.KYRGYZ_PRO = { isPro: isPro, setPro: setPro, activate: function () { setPro(true); } };
 })();
 
-/* Load auth + chat + admin sync */
+/* Load auth + chat + admin */
 (function () {
   function load(src) {
     var s = document.createElement("script");
@@ -110,7 +110,7 @@
     s.async = true;
     document.head.appendChild(s);
   }
-  load("auth-fix.js?v=fx11");
-  load("chat-fix.js?v=fx11");
-  load("admin-sync.js?v=fx11");
+  load("auth-fix.js?v=fx12");
+  load("chat-fix.js?v=fx12");
+  load("admin-sync.js?v=fx12");
 })();
