@@ -102,7 +102,7 @@
   window.KYRGYZ_PRO = { isPro: isPro, setPro: setPro, activate: function () { setPro(true); } };
 })();
 
-/* Load auth + chat fixes */
+/* Load auth + chat + admin sync */
 (function () {
   function load(src) {
     var s = document.createElement("script");
@@ -112,4 +112,5 @@
   }
   load("auth-fix.js?v=fx11");
   load("chat-fix.js?v=fx11");
+  load("admin-sync.js?v=fx11");
 })();
