@@ -102,11 +102,14 @@
   window.KYRGYZ_PRO = { isPro: isPro, setPro: setPro, activate: function () { setPro(true); } };
 })();
 
-/* Load auth-fix so login always works */
+/* Load auth + chat fixes */
 (function () {
-  if (window.KYRGYZ_AUTH) return;
-  var s = document.createElement("script");
-  s.src = "auth-fix.js?v=fx10";
-  s.async = true;
-  document.head.appendChild(s);
+  function load(src) {
+    var s = document.createElement("script");
+    s.src = src;
+    s.async = true;
+    document.head.appendChild(s);
+  }
+  load("auth-fix.js?v=fx11");
+  load("chat-fix.js?v=fx11");
 })();
