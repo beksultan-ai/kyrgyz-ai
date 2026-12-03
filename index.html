@@ -1,1 +1,175 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#03030a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KYRGYZ AI">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <title>KYRGYZ AI — First AI built in Kyrgyzstan</title>
+  <meta name="description" content="KYRGYZ AI — first artificial intelligence built in Kyrgyzstan. Chat, voice, images. KG · RU · EN.">
+  <link rel="canonical" href="https://beksultan-ai.github.io/kyrgyz-ai/">
+  <meta property="og:title" content="KYRGYZ AI — First AI built in Kyrgyzstan">
+  <meta property="og:description" content="Professional AI platform. Chat, voice, image. Built in Kyrgyzstan.">
+  <meta property="og:url" content="https://beksultan-ai.github.io/kyrgyz-ai/">
+  <meta name="google-site-verification" content="AxCGRgg25nhYal6yspsYbiUj15F0xoBvdQcZG8NlGKg">
+  <link rel="stylesheet" href="style.css?v=fx1">
+</head>
+<body>
+  <div id="cinematicIntro" class="cinematic">
+    <div class="cine-rays"></div>
+    <div class="cine-glow"></div>
+    <div class="cine-center">
+      <div class="cine-mark">K</div>
+      <div class="cine-title">KYRGYZ AI</div>
+      <div class="cine-sub">Intelligence for the World</div>
+    </div>
+    <button type="button" class="cine-skip" id="btnSkipIntro" data-i18n="skip">Өткөрүп жиберүү</button>
+  </div>
+
+  <div id="landing" class="landing" hidden>
+    <div class="fx-bg" aria-hidden="true">
+      <div class="fx-orb fx-a"></div>
+      <div class="fx-orb fx-b"></div>
+      <div class="fx-orb fx-c"></div>
+      <div class="fx-ring"></div>
+      <div class="fx-grid"></div>
+    </div>
+
+    <header class="topbar">
+      <div class="brand"><span class="brand-k">K</span><span class="brand-t">KYRGYZ AI</span></div>
+      <nav class="nav-desk">
+        <a href="#product" data-i18n="nav_product">Платформа</a>
+        <a href="#trust" data-i18n="nav_trust">Коопсуздук</a>
+        <a href="#growth" data-i18n="nav_growth">Өсүү</a>
+      </nav>
+      <div class="top-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-pill active" data-lang="ky">KY</button>
+          <button type="button" class="lang-pill" data-lang="ru">RU</button>
+          <button type="button" class="lang-pill" data-lang="en">EN</button>
+        </div>
+        <button type="button" class="btn-enter" id="btnNavChat" data-i18n="enter">Кирүү</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-badge" data-i18n="badge">Кыргызстанда жасалган · 2026</div>
+      <h1 data-i18n="hero_title">Дүйнөгө ачык<br><em>кыргыз AI</em></h1>
+      <p class="hero-sub" data-i18n="hero_sub">Профессионал жасалма интеллект. Чат, үн, сүрөт. Үч тилде. Бир платформада.</p>
+      <div class="hero-cta">
+        <button type="button" class="btn-xl" id="btnOpenChat" data-i18n="cta_chat">Чатты ачуу</button>
+        <a href="#product" class="btn-xl ghost" data-i18n="cta_more">Мүмкүнчүлүктөр</a>
+      </div>
+      <div class="hero-strip">
+        <div><strong>KY</strong><span data-i18n="m1">Кыргызча</span></div>
+        <div><strong>RU</strong><span data-i18n="m2">Орусча</span></div>
+        <div><strong>EN</strong><span data-i18n="m3">English</span></div>
+      </div>
+    </section>
+
+    <section class="block" id="product">
+      <div class="block-head">
+        <span class="tag" data-i18n="tag_product">Платформа</span>
+        <h2 data-i18n="product_title">Эмне үчүн адамдар кирет</h2>
+        <p data-i18n="product_lead">Бир жолу кирип — күнүмдүк иш, окуу жана бизнес суроолорун ушул жерде чечесиз.</p>
+      </div>
+      <div class="cards-3">
+        <article class="card glow">
+          <div class="ico">💬</div>
+          <h3 data-i18n="f1t">Акылдуу чат</h3>
+          <p data-i18n="f1d">Так жооп, профессионал тон, узун контекст.</p>
+        </article>
+        <article class="card">
+          <div class="ico">🎤</div>
+          <h3 data-i18n="f2t">Үн</h3>
+          <p data-i18n="f2d">Сүйлөп сура — текстке жана жоопко.</p>
+        </article>
+        <article class="card">
+          <div class="ico">🖼️</div>
+          <h3 data-i18n="f3t">Сүрөт</h3>
+          <p data-i18n="f3d">Сүрөт жөнөт — талдайт жана жооп берет.</p>
+        </article>
+        <article class="card">
+          <div class="ico">👤</div>
+          <h3 data-i18n="f4t">Аккаунт</h3>
+          <p data-i18n="f4d">Email, телефон, Google, мейман.</p>
+        </article>
+        <article class="card">
+          <div class="ico">⚡</div>
+          <h3 data-i18n="f5t">Pro</h3>
+          <p data-i18n="f5d">Терең жооп, приоритет, тарых.</p>
+        </article>
+        <article class="card">
+          <div class="ico">🌐</div>
+          <h3 data-i18n="f6t">3 тил</h3>
+          <p data-i18n="f6d">KY · RU · EN — бир баскыч менен.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="block visual-block">
+      <div class="block-head">
+        <span class="tag" data-i18n="tag_visual">Бренд</span>
+        <h2 data-i18n="visual_title">Кыргызстандан — дүйнөгө</h2>
+        <p data-i18n="visual_lead">Космостон жаркыраган жерибиз. Келечектеги офис. Бул — биздин деңгээл.</p>
+      </div>
+      <div class="visual-grid">
+        <figure class="visual">
+          <div class="visual-placeholder sat"></div>
+          <figcaption data-i18n="cap_sat">Спутник · Кыргызстан</figcaption>
+        </figure>
+        <figure class="visual">
+          <div class="visual-placeholder office"></div>
+          <figcaption data-i18n="cap_office">Келечек офис</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="block" id="trust">
+      <div class="block-head">
+        <span class="tag" data-i18n="tag_trust">Коопсуздук</span>
+        <h2 data-i18n="trust_title">Ишеним — биринчи орунда</h2>
+        <p data-i18n="trust_lead">Хакерлерден коргоо. Маалыматыңыз бизде коопсуз.</p>
+      </div>
+      <div class="cards-2">
+        <article class="card"><h3 data-i18n="s1t">Шифрлөө</h3><p data-i18n="s1d">Байланыш жана сакталган маалымат корголот.</p></article>
+        <article class="card"><h3 data-i18n="s2t">Кирүү</h3><p data-i18n="s2d">Ишенимдүү кирүү + мейман режими.</p></article>
+        <article class="card"><h3 data-i18n="s3t">Мониторинг</h3><p data-i18n="s3d">Шектенүүчү аракеттерге каршы көзөмөл.</p></article>
+        <article class="card"><h3 data-i18n="s4t">Чабуулдан коргоо</h3><p data-i18n="s4d">DDoS жана ашыкча жүктөмгө каршы катмарлар.</p></article>
+      </div>
+    </section>
+
+    <section class="block" id="growth">
+      <div class="block-head">
+        <span class="tag" data-i18n="tag_growth">Өсүү · IPO</span>
+        <h2 data-i18n="growth_title">Компаниянын жолу</h2>
+        <p data-i18n="growth_lead">Продукт → ишеним → өсүү → рынок. Инвесторлор жана өнөктөштөр үчүн ачык багыт.</p>
+      </div>
+      <div class="timeline">
+        <div class="tl"><span>01</span><h3 data-i18n="g1t">Продукт</h3><p data-i18n="g1d">Чат, үн, сүрөт, Pro</p></div>
+        <div class="tl"><span>02</span><h3 data-i18n="g2t">Ишеним</h3><p data-i18n="g2d">Коопсуздук жана ачыктык</p></div>
+        <div class="tl"><span>03</span><h3 data-i18n="g3t">Өсүү</h3><p data-i18n="g3d">Кыргызстан → аймак → дүйнө</p></div>
+        <div class="tl"><span>04</span><h3 data-i18n="g4t">Рынок</h3><p data-i18n="g4d">IPO жана акциялар</p></div>
+      </div>
+      <p class="fine" data-i18n="growth_note">Стратегиялык багыт. Юридикалык кадамдар өз убагында жарыяланат.</p>
+    </section>
+
+    <section class="block finale">
+      <div class="finale-box">
+        <h2 data-i18n="finale_title">Азыр кириңиз</h2>
+        <p data-i18n="finale_sub">Бир баскыч — чат ачылат. Аккаунт же мейман.</p>
+        <button type="button" class="btn-xl" id="btnOpenChat2" data-i18n="cta_chat">Чатты ачуу</button>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="brand"><span class="brand-k">K</span><span class="brand-t">KYRGYZ AI</span></div>
+      <p>© 2026 KYRGYZ AI · Built in Kyrgyzstan</p>
+    </footer>
+  </div>
