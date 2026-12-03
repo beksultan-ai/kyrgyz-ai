@@ -18,7 +18,7 @@
   <meta property="og:description" content="Professional AI platform. Chat, voice, image. Built in Kyrgyzstan.">
   <meta property="og:url" content="https://beksultan-ai.github.io/kyrgyz-ai/">
   <meta name="google-site-verification" content="AxCGRgg25nhYal6yspsYbiUj15F0xoBvdQcZG8NlGKg">
-  <link rel="stylesheet" href="style.css?v=fx1">
+  <link rel="stylesheet" href="style.css?v=fx2">
 </head>
 <body>
   <div id="cinematicIntro" class="cinematic">
@@ -173,3 +173,175 @@
       <p>© 2026 KYRGYZ AI · Built in Kyrgyzstan</p>
     </footer>
   </div>
+
+  <!-- AUTH -->
+  <div id="authScreen" class="auth-screen" hidden>
+    <div class="auth-inner">
+      <div class="auth-logo">
+        <div class="auth-mark">K</div>
+        <h1>KYRGYZ AI</h1>
+        <p>Кыргызстанда жасалган алгачкы жасалма интеллект</p>
+      </div>
+      <button type="button" class="btn-main" id="btnGuest">Мейман катары кирүү</button>
+      <div class="auth-divider"><span>же аккаунт менен</span></div>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-tab="email">Email</button>
+        <button type="button" class="auth-tab" data-tab="phone">Телефон</button>
+      </div>
+      <div id="emailAuth" class="auth-panel">
+        <input type="email" id="authEmail" placeholder="Email" autocomplete="email">
+        <input type="password" id="authPassword" placeholder="Сырсөз" autocomplete="current-password">
+        <button type="button" class="btn-main" id="btnSignIn">Кирүү</button>
+        <button type="button" class="btn-ghost" id="btnSignUp">Катталуу</button>
+      </div>
+      <div id="phoneAuth" class="auth-panel" hidden>
+        <input type="tel" id="authPhone" placeholder="+996 700 000 000" autocomplete="tel">
+        <input type="text" id="authOtp" placeholder="SMS код" hidden>
+        <button type="button" class="btn-main" id="btnPhoneSend">Код алуу</button>
+        <button type="button" class="btn-main" id="btnPhoneVerify" hidden>Ырастоо</button>
+        <p class="auth-hint">SMS үчүн Supabase Phone Auth күйгүзүлүшү керек</p>
+      </div>
+      <div class="auth-divider"><span>же</span></div>
+      <button type="button" class="btn-oauth" id="btnGoogle"><span class="oauth-icon">G</span> Google менен кирүү</button>
+      <button type="button" class="btn-oauth" id="btnApple"><span class="oauth-icon">A</span> Apple менен кирүү</button>
+      <p id="authStatus" class="auth-status"></p>
+      <p class="auth-footer">Кирүү менен KYRGYZ AI шарттарына макул болосуз</p>
+      <button type="button" class="btn-ghost" id="btnBackLanding" style="margin-top:12px">← Башкы бет</button>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell" hidden>
+    <aside id="drawer" class="drawer">
+      <div class="drawer-top">
+        <button type="button" class="icon-round" id="btnCloseDrawer">✕</button>
+        <button type="button" class="btn-new-chat" id="btnNewChat">+ Жаңы чат</button>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-label">Сүйлөшүүлөр</div>
+        <div id="conversationList" class="conv-list"></div>
+      </div>
+      <div class="drawer-bottom">
+        <button type="button" class="drawer-link" id="btnOpenSettings">⚙ Настройкалар</button>
+        <button type="button" class="drawer-link pro" id="btnOpenPro">✦ KYRGYZ AI Pro</button>
+        <div class="lang-row">
+          <button type="button" class="lang-btn active" data-lang="ky">KY</button>
+          <button type="button" class="lang-btn" data-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <div id="userChip" class="user-chip">—</div>
+        <button type="button" class="btn-signout" id="btnSignOut">Чыгуу</button>
+      </div>
+    </aside>
+    <div id="drawerOverlay" class="drawer-overlay" hidden></div>
+
+    <main class="chat-main">
+      <header class="chat-top">
+        <button type="button" class="icon-round" id="btnOpenDrawer">☰</button>
+        <div class="chat-brand"><span class="brand-dot"></span><span>KYRGYZ AI</span></div>
+        <button type="button" class="icon-round" id="btnOpenSettingsTop">⚙</button>
+      </header>
+
+      <div id="messages" class="messages">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-logo">K</div>
+          <h2>KYRGYZ AI</h2>
+          <p>Сурооңузду жазыңыз — профессионал жооп алыңыз</p>
+        </div>
+      </div>
+
+      <div id="statusLine" class="status-line"></div>
+
+      <div class="composer-wrap">
+        <div id="imagePreview" class="image-preview" hidden>
+          <img id="previewImage" alt="">
+          <button type="button" id="removeImageBtn" aria-label="Өчүрүү">✕</button>
+        </div>
+        <form id="chatForm" class="composer">
+          <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" hidden>
+          <button type="button" class="composer-btn" id="imageBtn" title="Сүрөт">+</button>
+          <input type="text" id="userInput" placeholder="Сурооңузду жазыңыз..." autocomplete="off" enterkeyhint="send">
+          <button type="button" class="mode-chip" id="btnMode" title="Режим">⚡ Тез</button>
+          <button type="button" class="composer-btn" id="voiceBtn" title="Үн">🎤</button>
+          <button type="submit" class="composer-send" id="sendButton">↑</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <div id="settingsModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Настройкалар</h3>
+        <button type="button" class="icon-round" id="btnCloseSettings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <span>Тил</span>
+          <div class="lang-row compact">
+            <button type="button" class="lang-btn active" data-lang="ky">KY</button>
+            <button type="button" class="lang-btn" data-lang="ru">RU</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Жооп режими</span>
+          <select id="settingMode">
+            <option value="fast">⚡ Тез</option>
+            <option value="pro">✦ Pro (терең)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span>Үн жооп</span>
+          <label class="switch"><input type="checkbox" id="settingVoiceReply"><span></span></label>
+        </div>
+        <div class="setting-row">
+          <span>Версия</span>
+          <span class="muted">KYRGYZ AI Web · 1.2</span>
+        </div>
+        <button type="button" class="btn-main" id="btnSettingsPro">KYRGYZ AI Pro ачуу</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="proModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>KYRGYZ AI Pro</h3>
+        <button type="button" class="icon-round" id="btnClosePro">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="pro-lead">Grok сыяктуу толук мүмкүнчүлүктөр</p>
+        <ul class="pro-list">
+          <li>Терен жооптор жана узун контекст</li>
+          <li>Сүрөт талдоо жана көп файл</li>
+          <li>Үн сүйлөшүү (кирүү / чыгуу)</li>
+          <li>Тарых булутта сакталат</li>
+          <li>Приоритеттик ылдамдык</li>
+        </ul>
+        <div class="pro-plans">
+          <button type="button" class="plan-card" data-plan="month">
+            <strong>Айлык</strong>
+            <span>299 сом / ай</span>
+          </button>
+          <button type="button" class="plan-card featured" data-plan="year">
+            <strong>Жылдык</strong>
+            <span>2490 сом / жыл</span>
+            <em>2 ай бекер</em>
+          </button>
+        </div>
+        <p class="pro-note" id="proNote">Төлөм кийинчерээк Stripe / банк аркылуу кошулат. Азыр UI даяр.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js?v=fx2"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
