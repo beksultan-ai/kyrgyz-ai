@@ -1,31 +1,20 @@
-/* Future office — glass & neon desk glow */
+/* Future KYRGYZ AI office */
 .visual-placeholder.office{
-  height:220px;
+  height:220px;position:relative;overflow:hidden;
   background:
-    linear-gradient(180deg, transparent 55%, rgba(12,10,28,.92) 100%),
-    linear-gradient(90deg, rgba(88,28,135,.15) 0%, transparent 40%, rgba(56,189,248,.1) 100%),
-    repeating-linear-gradient(90deg, rgba(167,139,250,.08) 0 1px, transparent 1px 80px),
-    repeating-linear-gradient(0deg, rgba(167,139,250,.06) 0 1px, transparent 1px 60px),
-    radial-gradient(ellipse 60% 40% at 50% 85%, rgba(139,92,246,.35), transparent 70%),
-    linear-gradient(165deg, #0f0a1a 0%, #1a1030 45%, #0c0a18 100%);
-  position: relative;
-  overflow: hidden;
-}
-.visual-placeholder.office::before{
-  content:"";
-  position:absolute;
-  left:12%; right:12%; top:18%; height:42%;
-  border-radius: 8px;
-  border: 1px solid rgba(167,139,250,.2);
-  background: linear-gradient(180deg, rgba(30,20,60,.6), rgba(20,15,40,.4));
-  box-shadow: inset 0 0 40px rgba(56,189,248,.08);
+    linear-gradient(90deg, transparent 12%, rgba(167,139,250,.08) 12.5%, transparent 13%),
+    linear-gradient(90deg, transparent 28%, rgba(56,189,248,.06) 28.5%, transparent 29%),
+    linear-gradient(90deg, transparent 55%, rgba(167,139,250,.07) 55.5%, transparent 56%),
+    linear-gradient(0deg, transparent 30%, rgba(139,92,246,.12) 30.5%, transparent 31%),
+    linear-gradient(0deg, transparent 55%, rgba(56,189,248,.08) 55.5%, transparent 56%),
+    linear-gradient(0deg, transparent 78%, rgba(167,139,250,.1) 78.5%, transparent 79%),
+    radial-gradient(ellipse 40% 30% at 70% 40%, rgba(139,92,246,.35), transparent 60%),
+    radial-gradient(ellipse 30% 25% at 25% 60%, rgba(56,189,248,.2), transparent 55%),
+    linear-gradient(145deg, #0a0618 0%, #1a1035 40%, #0f172a 100%);
 }
 .visual-placeholder.office::after{
-  content:"";
-  position:absolute;
-  left:18%; width:64%; bottom:22%; height:8px;
-  border-radius:4px;
-  background: linear-gradient(90deg, transparent, rgba(167,139,250,.5), rgba(56,189,248,.4), transparent);
-  box-shadow: 0 0 20px rgba(139,92,246,.4);
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(to top, rgba(0,0,0,.45), transparent 35%);
+  pointer-events:none;
 }
 @media(min-width:760px){.visual-placeholder.office{height:280px}}
