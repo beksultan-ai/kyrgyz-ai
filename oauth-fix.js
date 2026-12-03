@@ -1,4 +1,4 @@
-/* KYRGYZ AI — Google OAuth (implicit + PKCE fallback) */
+/* KYRGYZ AI — Google OAuth (implicit + PKCE fallback) — FIXED */
 (function () {
   var SB_URL = "https://akxeexfeqsqvgpbkryrh.supabase.co";
   var SB_KEY = "sb_publishable_WKsyjfWzaC6D6RgwuPUnEw_9qOhI12b";
@@ -9,8 +9,10 @@
     var el = $("authStatus");
     if (el) el.textContent = msg || "";
   }
+
+  // FIX 1: кайсы даректе турса, ошого кайтат (github.io эмес)
   function redirectUrl() {
-    return "https://beksultan-ai.github.io/kyrgyz-ai/";
+    return window.location.origin + window.location.pathname;
   }
 
   function makeClient(flow) {
@@ -158,11 +160,9 @@
 
   async function startGoogle() {
     setAuthStatus("Google ачылууда...");
-    var c = makeClient("implicit");
-    if (!c) c = getClient();
+    // FIX 3: жаңы клиент түзбөйбүз, бар болгонун колдонобуз
+    var c = getClient();
     if (!c) { setAuthStatus("Сервер жок. Телефон менен кириңиз."); return; }
-    window.__kgOAuthClient = c;
-    window.supabaseClient = c;
     try {
       var res = await c.auth.signInWithOAuth({
         provider: "google",
@@ -213,6 +213,24 @@
     }
   }
 
+  // FIX 4: баракты жаңыртканда сессияны калыбына келтирет
+  function restoreSession() {
+    var tries = 0;
+    (function wait() {
+      tries++;
+      var c = null;
+      if (window.supabase || window.supabaseClient) c = getClient();
+      if (!c) {
+        if (tries < 40) setTimeout(wait, 100);
+        return;
+      }
+      c.auth.getSession().then(function (r) {
+        var s = r && r.data && r.data.session;
+        if (s && s.user && !window.__kgOAuthHandled) saveAndEnter(s.user);
+      }).catch(function () {});
+    })();
+  }
+
   window.__kgOAuthHandle = handleReturn;
 
   async function boot() {
@@ -232,6 +250,8 @@
         else if (tries < 40) setTimeout(waitSb, 100);
         else setAuthStatus("Жүктөө жай. Баракты жаңыртыңыз.");
       })();
+    } else {
+      restoreSession();
     }
   }
 
