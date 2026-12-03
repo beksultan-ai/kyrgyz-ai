@@ -1,0 +1,65 @@
+/* Brand visuals */
+.visual {
+  margin: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 24px 60px rgba(0,0,0,.5), 0 0 40px rgba(139,92,246,.12);
+  position: relative;
+}
+.visual-placeholder {
+  width: 100%;
+  height: 220px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 16px;
+}
+.visual-placeholder.sat {
+  background:
+    radial-gradient(ellipse 80% 60% at 30% 40%, rgba(56,189,248,.35), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 70% 60%, rgba(52,211,153,.2), transparent 50%),
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,.15) 0 1px, transparent 2px),
+    radial-gradient(circle at 60% 30%, rgba(255,255,255,.12) 0 1px, transparent 2px),
+    radial-gradient(circle at 80% 50%, rgba(255,255,255,.1) 0 1px, transparent 2px),
+    linear-gradient(160deg, #0a1628 0%, #0c1a2e 40%, #050514 100%);
+}
+.visual-placeholder.sat::before {
+  content: "🛰";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -60%);
+  font-size: 48px;
+  opacity: .4;
+  filter: drop-shadow(0 0 24px rgba(56,189,248,.6));
+}
+.visual-placeholder.office {
+  background:
+    linear-gradient(180deg, transparent 40%, rgba(0,0,0,.5) 100%),
+    linear-gradient(90deg, rgba(139,92,246,.15) 0%, transparent 40%),
+    repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(255,255,255,.04) 28px, rgba(255,255,255,.04) 29px),
+    repeating-linear-gradient(0deg, transparent, transparent 36px, rgba(255,255,255,.03) 36px, rgba(255,255,255,.03) 37px),
+    linear-gradient(160deg, #1a1030 0%, #0a0a14 55%, #0e1a2e 100%);
+}
+.visual-placeholder.office::before {
+  content: "🏢";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -60%);
+  font-size: 48px;
+  opacity: .35;
+  filter: drop-shadow(0 0 24px rgba(139,92,246,.6));
+}
+.visual figcaption {
+  padding: 12px 16px;
+  font-size: 12px;
+  color: #a1a1b5;
+  background: rgba(0,0,0,.55);
+  border-top: 1px solid rgba(255,255,255,.06);
+}
+@media (min-width: 760px) {
+  .visual-placeholder { height: 280px; }
+}
