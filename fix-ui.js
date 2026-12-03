@@ -1,5 +1,14 @@
 (function(){
   function clean(){
+  ["brand-sat.css","brand-off.css"].forEach(function(href){
+    if(!document.querySelector('link[href*="'+href+'"]')){
+      var l=document.createElement("link");
+      l.rel="stylesheet";
+      l.href=href+"?v=fx6";
+      document.head.appendChild(l);
+    }
+  });
+
     document.querySelectorAll(".cards-3 .card").forEach(function(card,i){
       card.setAttribute("data-ico",["chat","voice","image","user","pro","lang"][i]||"chat");
       var ico=card.querySelector(".ico");
