@@ -133,16 +133,13 @@
         if (res.error) {
           console.error("exchange", res.error);
           try { window.history.replaceState({}, document.title, REDIRECT); } catch (e) {}
-          setAuthStatus("Google код катасы. Google баскычын КАЙРА басыңыз (бир эле браузер)." );
+          setAuthStatus("Google код катасы. Google баскычын КАЙРА басыңыз.");
           BUSY = false;
           return;
         }
         var user = (res.data && res.data.session && res.data.session.user) || (res.data && res.data.user);
-        if (user) {
-          saveAndEnter(user);
-        } else {
-          setAuthStatus("Сессия жок. Google баскычын кайра басыңыз.");
-        }
+        if (user) saveAndEnter(user);
+        else setAuthStatus("Сессия жок. Google баскычын кайра басыңыз.");
       } catch (e) {
         console.error(e);
         setAuthStatus("Google катасы. Телефон менен кириңиз.");
@@ -171,13 +168,10 @@
           provider: "google",
           options: {
             redirectTo: REDIRECT,
-            queryParams: { prompt: "select_account" },
-            skipBrowserRedirect: false
+            queryParams: { prompt: "select_account" }
           }
         });
-        if (res.error) {
-          setAuthStatus(res.error.message || "Google катасы");
-        }
+        if (res.error) setAuthStatus(res.error.message || "Google катасы");
       } catch (e) {
         console.error(e);
         setAuthStatus("Google ачылган жок. Телефон менен кириңиз.");

@@ -55,8 +55,8 @@
     s.src = src;
     document.head.appendChild(s);
   }
-  load("oauth-fix.js?v=fx15");
-  load("auth-fix.js?v=fx15");
-  load("chat-fix.js?v=fx15");
-  load("admin-sync.js?v=fx15");
+  load("oauth-fix.js?v=fx16");
+  load("auth-fix.js?v=fx16");
+  load("chat-fix.js?v=fx16");
+  load("admin-sync.js?v=fx16");
 })();
