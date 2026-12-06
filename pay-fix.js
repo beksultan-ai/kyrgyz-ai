@@ -55,9 +55,9 @@
     s.src = src;
     document.head.appendChild(s);
   }
-  load("phone-first.js?v=fx17");
-  load("oauth-fix.js?v=fx17");
-  load("auth-fix.js?v=fx17");
-  load("chat-fix.js?v=fx17");
-  load("admin-sync.js?v=fx17");
+  load("phone-first.js?v=fx18");
+  load("oauth-fix.js?v=fx18");
+  load("auth-fix.js?v=fx18");
+  load("chat-fix.js?v=fx18");
+  load("admin-sync.js?v=fx18");
 })();
