@@ -6,6 +6,36 @@
   var STORE_KEY = "kyrgyz_ai_faces_v1";
   var MAX_FACES = 40;
 
+  function getCurrentNick() {
+    try {
+      if (window.currentUser && (window.currentUser.nick || window.currentUser.nickname)) {
+        return String(window.currentUser.nick || window.currentUser.nickname).trim();
+      }
+    } catch (e) {}
+    try {
+      var raw = localStorage.getItem("kyrgyz_ai_profile");
+      if (raw) {
+        var u = JSON.parse(raw);
+        if (u && (u.nick || u.nickname)) return String(u.nick || u.nickname).trim();
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  function getCurrentUserId() {
+    try {
+      if (window.currentUser && window.currentUser.id) return String(window.currentUser.id);
+    } catch (e) {}
+    try {
+      var raw = localStorage.getItem("kyrgyz_ai_profile");
+      if (raw) {
+        var u = JSON.parse(raw);
+        if (u && u.id) return String(u.id);
+      }
+    } catch (e) {}
+    return "";
+  }
+
   var detector = null;
   var stream = null;
   var raf = 0;
@@ -13,6 +43,7 @@
   var lastVideoTime = -1;
   var lastDetections = [];
   var lastFrame = null;
+  var pendingCrop = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -53,7 +84,7 @@
       '<button type="button" class="btn-ghost" id="tabFaceGal" style="flex:1">Сакталгандар</button>' +
       '</div>' +
       '<div id="faceCamPane">' +
-      '<p style="color:#a1a1b5;font-size:13px;margin:0 0 10px">Бетти таап, ат коюп сактаңыз. Кийин «Сакталгандар»дан көрөсүз.</p>' +
+      '<p style="color:#a1a1b5;font-size:13px;margin:0 0 10px">Ник менен киргенсиз — «Сактоо» бассаңыз бет автоматтык ошол никке байланат.</p>' +
       '<div style="position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3">' +
       '<video id="faceVideo" playsinline autoplay muted style="width:100%;height:100%;object-fit:cover;display:block"></video>' +
       '<canvas id="faceCanvas" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none"></canvas>' +
@@ -66,7 +97,7 @@
       '</div>' +
       '<div id="faceSaveRow" style="display:none;gap:8px;flex-wrap:wrap;align-items:center">' +
       '<img id="facePreview" alt="" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid rgba(167,139,250,.4)">' +
-      '<input type="text" id="faceNameInput" placeholder="Аты (мисалы: Анам)" maxlength="40" style="flex:1;min-width:140px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#eee">' +
+      '<input type="text" id="faceNameInput" placeholder="Аты" maxlength="40" style="flex:1;min-width:140px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#eee">' +
       '<button type="button" class="btn-main" id="btnFaceConfirm">Сакта</button>' +
       '</div>' +
       '</div>' +
@@ -109,8 +140,6 @@
     }
   }
 
-  var pendingCrop = null;
-
   function captureFace() {
     var video = $("faceVideo");
     if (!video || !running || video.readyState < 2) {
@@ -150,11 +179,51 @@
 
     var prev = $("facePreview");
     if (prev) prev.src = dataUrl;
+
+    var nick = getCurrentNick();
+    var nameEl = $("faceNameInput");
+    if (nameEl) nameEl.value = nick || "";
+
+    if (nick) {
+      autoSaveWithName(nick, dataUrl);
+      var row = $("faceSaveRow");
+      if (row) row.style.display = "none";
+      return;
+    }
+
     var row = $("faceSaveRow");
     if (row) row.style.display = "flex";
-    var name = $("faceNameInput");
-    if (name) { name.value = ""; name.focus(); }
-    setStatus("Атын жазып «Сакта» басыңыз");
+    if (nameEl) nameEl.focus();
+    setStatus("Ник жок. Атын жазып «Сакта» басыңыз");
+  }
+
+  function autoSaveWithName(name, dataUrl) {
+    name = String(name || "").trim();
+    if (!name || !dataUrl) return;
+    if (name.length > 40) name = name.slice(0, 40);
+    var list = loadFaces();
+    var uid = getCurrentUserId();
+    var idx = -1;
+    if (uid) {
+      idx = list.findIndex(function (f) { return f.userId && f.userId === uid; });
+    }
+    if (idx < 0) {
+      idx = list.findIndex(function (f) {
+        return f.name && f.name.toLowerCase() === name.toLowerCase();
+      });
+    }
+    var entry = {
+      id: idx >= 0 ? list[idx].id : ("f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7)),
+      name: name,
+      userId: uid || "",
+      image: dataUrl,
+      createdAt: Date.now()
+    };
+    if (idx >= 0) list[idx] = entry;
+    else list.unshift(entry);
+    saveFaces(list);
+    pendingCrop = null;
+    setStatus("Сакталды: " + name + " · ник менен");
   }
 
   function confirmSave() {
@@ -165,32 +234,13 @@
     var nameEl = $("faceNameInput");
     var name = (nameEl && nameEl.value || "").trim();
     if (name.length < 1) {
-      setStatus("Атын жазыңыз (мисалы: Анам)");
+      setStatus("Атын жазыңыз");
       return;
     }
     if (name.length > 40) name = name.slice(0, 40);
-
-    var list = loadFaces();
-    var idx = list.findIndex(function (f) {
-      return f.name && f.name.toLowerCase() === name.toLowerCase();
-    });
-    var entry = {
-      id: "f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-      name: name,
-      image: pendingCrop,
-      createdAt: Date.now()
-    };
-    if (idx >= 0) {
-      entry.id = list[idx].id;
-      list[idx] = entry;
-    } else {
-      list.unshift(entry);
-    }
-    saveFaces(list);
-    pendingCrop = null;
+    autoSaveWithName(name, pendingCrop);
     var row = $("faceSaveRow");
     if (row) row.style.display = "none";
-    setStatus("Сакталды: " + name + " (" + list.length + ")");
   }
 
   function renderGallery() {
@@ -328,8 +378,8 @@
         if (!$("faceSaveRow") || $("faceSaveRow").style.display === "none") {
           setStatus(
             n === 0 ? "Бет табылган жок" :
-            n === 1 ? "1 бет — «Сактоо» басыңыз" :
-            n + " бет — «Сактоо» эң чоңун алат"
+            n === 1 ? "1 бет — «Сактоо»" :
+            n + " бет — «Сактоо»"
           );
         }
       } catch (e) {
