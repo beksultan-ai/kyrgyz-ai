@@ -55,9 +55,10 @@
     s.src = src;
     document.head.appendChild(s);
   }
-  load("phone-first.js?v=fx18");
-  load("oauth-fix.js?v=fx18");
-  load("auth-fix.js?v=fx18");
-  load("chat-fix.js?v=fx18");
-  load("admin-sync.js?v=fx18");
+  load("phone-first.js?v=fx19");
+  load("oauth-fix.js?v=fx19");
+  load("auth-fix.js?v=fx19");
+  load("chat-fix.js?v=fx19");
+  load("admin-sync.js?v=fx19");
+  load("face-detect.js?v=fx19");
 })();
