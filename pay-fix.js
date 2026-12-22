@@ -55,11 +55,11 @@
     s.src = src;
     document.head.appendChild(s);
   }
-  load("phone-first.js?v=fx22");
-  load("oauth-fix.js?v=fx22");
-  load("auth-fix.js?v=fx22");
-  load("chat-fix.js?v=fx22");
-  load("admin-sync.js?v=fx22");
-  load("face-detect.js?v=fx22");
-  load("live-info.js?v=fx22");
+  load("phone-first.js?v=fx23");
+  load("oauth-fix.js?v=fx23");
+  load("auth-fix.js?v=fx23");
+  load("chat-fix.js?v=fx23");
+  load("admin-sync.js?v=fx23");
+  load("face-detect.js?v=fx23");
+  load("live-info.js?v=fx23");
 })();

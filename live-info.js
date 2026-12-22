@@ -1,44 +1,46 @@
-/* KYRGYZ AI — Weather (Bishkek) + KGS rates USD/RUB/KZT */
+/* KYRGYZ AI — Weather Bishkek/Osh/Manas + KGS rates */
 (function () {
   var FX_URL = "https://open.er-api.com/v6/latest/KGS";
-  var WX_URL =
-    "https://api.open-meteo.com/v1/forecast?latitude=42.87&longitude=74.59" +
-    "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m" +
-    "&timezone=Asia%2FBishkek";
+  var CITIES = [
+    { id: "bishkek", name: "Бишкек", lat: 42.87, lon: 74.59 },
+    { id: "osh", name: "Ош", lat: 40.53, lon: 72.80 },
+    { id: "manas", name: "Манас", lat: 43.06, lon: 74.48 }
+  ];
 
   var WMO = {
-    0: "Ачык",
-    1: "Негизинен ачык",
-    2: "Айрым булут",
-    3: "Булуттуу",
-    45: "Туман",
-    48: "Туман",
-    51: "Жеңил жаан",
-    53: "Жаан",
-    55: "Катуу жаан",
-    61: "Жаан",
-    63: "Жаан",
-    65: "Катуу жаан",
-    71: "Кар",
-    73: "Кар",
-    75: "Катуу кар",
-    77: "Кар",
-    80: "Жаан",
-    81: "Жаан",
-    82: "Катуу жаан",
-    85: "Кар",
-    86: "Катуу кар",
-    95: "Чагылган",
-    96: "Чагылган",
-    99: "Чагылган"
+    0: "Ачык", 1: "Негизинен ачык", 2: "Айрым булут", 3: "Булуттуу",
+    45: "Туман", 48: "Туман", 51: "Жеңил жаан", 53: "Жаан", 55: "Катуу жаан",
+    61: "Жаан", 63: "Жаан", 65: "Катуу жаан", 71: "Кар", 73: "Кар", 75: "Катуу кар",
+    77: "Кар", 80: "Жаан", 81: "Жаан", 82: "Катуу жаан", 85: "Кар", 86: "Катуу кар",
+    95: "Чагылган", 96: "Чагылган", 99: "Чагылган"
   };
 
   function $(id) { return document.getElementById(id); }
+
+  function wxUrl(lat, lon) {
+    return (
+      "https://api.open-meteo.com/v1/forecast?latitude=" + lat +
+      "&longitude=" + lon +
+      "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m" +
+      "&timezone=Asia%2FBishkek"
+    );
+  }
 
   function ensureSection() {
     if ($("liveInfo")) return;
     var host = $("landing") || document.body;
     var after = $("product") || $("stats");
+    var wxCards = CITIES.map(function (c) {
+      return (
+        '<div class="live-card" id="wxCard_' + c.id + '">' +
+        '<div class="live-label">' + c.name + "</div>" +
+        '<div class="live-big" id="wxTemp_' + c.id + '">—</div>' +
+        '<div class="live-sub" id="wxDesc_' + c.id + '">Жүктөлүүдө...</div>' +
+        '<div class="live-meta" id="wxMeta_' + c.id + '"></div>' +
+        "</div>"
+      );
+    }).join("");
+
     var sec = document.createElement("section");
     sec.className = "block";
     sec.id = "liveInfo";
@@ -46,15 +48,10 @@
       '<div class="block-head">' +
       '<span class="tag">Жаңылыктар</span>' +
       "<h2>Погода жана курс</h2>" +
-      "<p>Бишкек аба ырайы · Кыргыз сомунун курсу</p>" +
+      "<p>Бишкек · Ош · Манас · Кыргыз сом курсу</p>" +
       "</div>" +
       '<div class="live-grid" id="liveGrid">' +
-      '<div class="live-card" id="wxCard">' +
-      '<div class="live-label">Бишкек</div>' +
-      '<div class="live-big" id="wxTemp">—</div>' +
-      '<div class="live-sub" id="wxDesc">Жүктөлүүдө...</div>' +
-      '<div class="live-meta" id="wxMeta"></div>' +
-      "</div>" +
+      wxCards +
       '<div class="live-card" id="fxCard">' +
       '<div class="live-label">1 чет өлкө валютасы = сом</div>' +
       '<div class="fx-rows" id="fxRows">' +
@@ -78,10 +75,10 @@
     var css = document.createElement("style");
     css.id = "liveInfoCss";
     css.textContent =
-      ".live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:8px}" +
+      ".live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:8px}" +
       ".live-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px 16px}" +
       ".live-label{font-size:12px;color:#8b8b9e;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}" +
-      ".live-big{font-size:36px;font-weight:800;color:#f0f0f8;line-height:1.1}" +
+      ".live-big{font-size:32px;font-weight:800;color:#f0f0f8;line-height:1.1}" +
       ".live-sub{margin-top:6px;font-size:14px;color:#c4c4d4}" +
       ".live-meta{margin-top:10px;font-size:12px;color:#6b6b7a}" +
       ".fx-rows{display:flex;flex-direction:column;gap:10px}" +
@@ -99,25 +96,33 @@
     });
   }
 
-  async function loadWeather() {
+  async function loadCityWeather(city) {
     try {
-      var res = await fetch(WX_URL);
+      var res = await fetch(wxUrl(city.lat, city.lon));
       var data = await res.json();
       var cur = data.current || {};
       var t = cur.temperature_2m;
       var code = cur.weather_code;
       var hum = cur.relative_humidity_2m;
       var wind = cur.wind_speed_10m;
-      if ($("wxTemp")) $("wxTemp").textContent = (t != null ? Math.round(t) + "°C" : "—");
-      if ($("wxDesc")) $("wxDesc").textContent = WMO[code] || "Аба ырайы";
-      if ($("wxMeta")) {
-        $("wxMeta").textContent =
-          "Нымдуулук " + (hum != null ? hum + "%" : "—") +
+      var tempEl = $("wxTemp_" + city.id);
+      var descEl = $("wxDesc_" + city.id);
+      var metaEl = $("wxMeta_" + city.id);
+      if (tempEl) tempEl.textContent = t != null ? Math.round(t) + "°C" : "—";
+      if (descEl) descEl.textContent = WMO[code] || "Аба ырайы";
+      if (metaEl) {
+        metaEl.textContent =
+          "Ным " + (hum != null ? hum + "%" : "—") +
           " · Шамал " + (wind != null ? Math.round(wind) + " км/с" : "—");
       }
     } catch (e) {
-      if ($("wxDesc")) $("wxDesc").textContent = "Погода алынган жок";
+      var d = $("wxDesc_" + city.id);
+      if (d) d.textContent = "Алынган жок";
     }
+  }
+
+  function loadWeather() {
+    CITIES.forEach(function (c) { loadCityWeather(c); });
   }
 
   async function loadRates() {
@@ -133,7 +138,9 @@
       if ($("fxKzt")) $("fxKzt").textContent = fmt(kzt, 2) + " сом";
       if ($("fxMeta")) {
         var upd = data.time_last_update_utc || data.date || "";
-        $("fxMeta").textContent = upd ? "Жаңыртылган: " + String(upd).slice(0, 16) : "Курс · маалымдама";
+        $("fxMeta").textContent = upd
+          ? "Жаңыртылган: " + String(upd).slice(0, 16)
+          : "Курс · маалымдама";
       }
     } catch (e) {
       if ($("fxMeta")) $("fxMeta").textContent = "Курс алынган жок";
