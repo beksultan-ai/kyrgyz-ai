@@ -1,10 +1,10 @@
-/* KYRGYZ AI — Weather Bishkek/Osh/Manas + KGS rates */
+/* KYRGYZ AI — Weather Bishkek/Osh/Jalal-Abad + KGS rates */
 (function () {
   var FX_URL = "https://open.er-api.com/v6/latest/KGS";
   var CITIES = [
     { id: "bishkek", name: "Бишкек", lat: 42.87, lon: 74.59 },
     { id: "osh", name: "Ош", lat: 40.53, lon: 72.80 },
-    { id: "manas", name: "Манас", lat: 43.06, lon: 74.48 }
+    { id: "jalalabad", name: "Жалал-Абад", lat: 40.93, lon: 73.00 }
   ];
 
   var WMO = {
@@ -48,7 +48,7 @@
       '<div class="block-head">' +
       '<span class="tag">Жаңылыктар</span>' +
       "<h2>Погода жана курс</h2>" +
-      "<p>Бишкек · Ош · Манас · Кыргыз сом курсу</p>" +
+      "<p>Бишкек · Ош · Жалал-Абад · Кыргыз сом курсу</p>" +
       "</div>" +
       '<div class="live-grid" id="liveGrid">' +
       wxCards +
