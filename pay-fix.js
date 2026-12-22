@@ -61,6 +61,7 @@
   load("auth-fix.js?v=fx25");
   load("chat-fix.js?v=fx25");
   load("admin-sync.js?v=fx25");
+  load("admin-hook.js?v=fx25");
   load("face-detect.js?v=fx25");
   load("live-info.js?v=fx25");
   load("tourism.js?v=fx25");
