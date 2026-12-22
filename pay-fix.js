@@ -55,12 +55,13 @@
     s.src = src;
     document.head.appendChild(s);
   }
-  load("phone-first.js?v=fx24");
-  load("oauth-fix.js?v=fx24");
-  load("auth-fix.js?v=fx24");
-  load("chat-fix.js?v=fx24");
-  load("admin-sync.js?v=fx24");
-  load("face-detect.js?v=fx24");
-  load("live-info.js?v=fx24");
-  load("tourism.js?v=fx24");
+  load("lang-fill.js?v=fx25");
+  load("phone-first.js?v=fx25");
+  load("oauth-fix.js?v=fx25");
+  load("auth-fix.js?v=fx25");
+  load("chat-fix.js?v=fx25");
+  load("admin-sync.js?v=fx25");
+  load("face-detect.js?v=fx25");
+  load("live-info.js?v=fx25");
+  load("tourism.js?v=fx25");
 })();
